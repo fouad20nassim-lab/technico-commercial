@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.bak
+*.safety_backup
+.DS_Store
+Thumbs.db
+Electron_Medical_*/
+backups/*.db
+backups/*.json
+backups/*.txt
+backups/*.bundle
+backups/mirror_project_*/
+
+

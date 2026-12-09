@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visite de contrôle — Electron Medical Algérie</title>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<style>
+/* En-tête officiel S.A.R.L ELECTRON MEDICAL ALGÉRIE */
+.official-company-header {
+  display: block;
+  background: #ffffff;
+  color: #000000;
+  padding: 0 0 8px 0;
+  margin-bottom: 12px;
+  border-bottom: 1.5px solid #000000;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  text-align: left;
+}
+.company-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.company-header-titles { flex: 1; }
+.company-legal-name {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  margin: 0;
+  color: #000000;
+}
+.company-activity-desc {
+  font-size: 11px;
+  font-weight: 600;
+  color: #000000;
+  margin: 2px 0 0 0;
+}
+.company-header-logo img {
+  max-height: 44px;
+  width: auto;
+  object-fit: contain;
+}
+.company-header-details {
+  font-size: 8.5px;
+  line-height: 1.35;
+  color: #000000;
+  margin-top: 5px;
+}
+.company-header-details p {
+  margin: 1px 0;
+}
+.cat-cell {
+  background: var(--green) !important;
+  vertical-align: middle !important;
+  font-weight: 700 !important;
+  text-align: left !important;
+  padding: 3px 6px !important;
+  color: #000 !important;
+}
+
+:root{--green:#dfeeda;--green2:#c7dfb8;--line:#222;--teal:#65aaa7;--ink:#202b30}
+*{box-sizing:border-box}body{margin:0;background:#eef1ef;color:var(--ink);font:14px Arial,sans-serif}
+.toolbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #ccd4ce;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 2px 8px #0001}
+button,.filebtn{border:0;border-radius:7px;padding:10px 14px;background:#1e6d68;color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#52616a}button.danger{background:#a63d3d}.toolbar small{margin-left:auto;color:#52616a}
+.sheet{max-width:1100px;margin:22px auto;background:white;padding:34px 38px;box-shadow:0 3px 18px #0001}
+.brand{display:flex;justify-content:space-between;align-items:center;border-bottom:5px solid #a9c49b;padding:0 6px 12px;margin-bottom:30px}
+.logo{font-size:26px;font-weight:800;color:#65aaa7;letter-spacing:-1.5px}.logo small{display:block;font-size:9px;letter-spacing:1px;text-align:right;color:#5d8582}
+.brand h1{font-size:22px;color:#777;margin:0;letter-spacing:.4px}
+.section{margin:22px 0 28px;break-inside:avoid}.section-title{background:var(--green);border:1px solid var(--line);font-weight:800;text-align:center;padding:8px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.field{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.field label{display:block;background:var(--green);font-weight:700;text-decoration:underline;padding:6px 7px;min-height:29px}
+.field input,.field select,.field textarea{width:100%;border:0;padding:8px;background:#fff;min-height:34px;font:inherit;color:#222;outline-color:#6aa49a}
+.span2{grid-column:span 2}.span3{grid-column:span 3}.span4{grid-column:span 4}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--line);padding:5px;text-align:left}th{background:var(--green);text-decoration:underline}td input,td select,td textarea{width:100%;border:0;padding:6px;min-width:65px;font:inherit;background:transparent}
+.select-add-wrap{display:flex;align-items:stretch;gap:4px;width:100%;min-width:0}.select-add-wrap>select{flex:1;min-width:0;width:100%}.select-add-btn{flex:0 0 auto;padding:3px 9px!important;font-size:17px!important;line-height:1;background:#1e6d68!important;border-radius:5px!important}.select-add-btn:hover{background:#175a56!important}.row-actions{display:flex;gap:6px;margin:8px 0}.row-actions button{padding:8px 13px;font-size:13px}.add-controls button{background:#1e6d68;border:1px solid #155c57;box-shadow:0 1px 2px #0002}.add-controls button:hover{background:#175a56}
+.result-head{background:var(--green2);text-align:center;font-weight:800;font-size:17px;padding:10px;border:1px solid var(--line)}
+.signature-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line)}.signature{padding:8px;border-right:1px solid var(--line)}.signature:last-child{border:0}.signature b{display:block;text-align:center;background:var(--green);padding:7px;margin:-8px -8px 8px}.signature canvas{width:100%;height:145px;touch-action:none;border:1px dashed #aaa;background:#fff}.signature button{margin-top:5px;padding:6px 10px;font-size:12px}
+.test-card{border:1px solid var(--line);margin:14px 0 22px;break-inside:avoid}.test-card h3{margin:0;background:var(--green);text-align:center;padding:8px;text-decoration:underline;font-size:15px}
+.test-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:#f7faf6;border-bottom:1px solid var(--line)}.test-meta label{padding:6px;border-right:1px solid #aaa;font-weight:bold}.test-meta input,.test-meta select{display:block;width:100%;padding:7px;border:1px solid #ccc;margin-top:4px}
+.test-table{width:100%;table-layout:fixed}.test-table th:nth-child(1),.test-table td:nth-child(1){width:18%;font-weight:600}.test-table th:nth-child(2),.test-table td:nth-child(2){width:27%}.test-table th:nth-child(3),.test-table td:nth-child(3){width:22%;white-space:nowrap}.test-table th:nth-child(4),.test-table td:nth-child(4){width:33%}.test-table input[type=text]{min-width:0;width:100%}.choice{display:flex;flex-wrap:nowrap;gap:7px;align-items:center;white-space:nowrap;min-width:0}.choice label{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:13px;font-weight:normal;text-decoration:none;background:none;padding:0;min-height:0}.choice input{width:14px;height:14px;min-width:14px;margin:0;flex:0 0 14px}
+.test-comment{width:100%;min-height:32px;border:0;padding:5px}.conclusion{width:100%;min-height:80px;border:1px solid #aaa;padding:8px;font:inherit}
+.notice{color:#b32626;font-weight:700;font-size:12px;margin:12px 0}.photos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.photo{border:1px solid #aaa;min-height:140px;padding:8px}.photo img{max-width:100%;max-height:230px;display:block;margin:8px auto}.photo-actions{display:flex;justify-content:flex-end;margin-top:6px}.photo-delete{background:#b33b3b!important;color:#fff!important;border:0;border-radius:5px;padding:6px 11px;cursor:pointer}.photo-delete:hover{background:#922d2d!important}
+@media(max-width:700px){.sheet{margin:0;padding:18px 12px}.brand h1{font-size:15px}.logo{font-size:21px}.grid{grid-template-columns:repeat(2,1fr)}.span3,.span4{grid-column:span 2}.test-meta{grid-template-columns:1fr}.signature-grid{grid-template-columns:1fr}.signature{border-right:0;border-bottom:1px solid #aaa}.photos{grid-template-columns:1fr}}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 6mm 8mm 6mm 8mm;
+  }
+
+  .select-add-btn, .toolbar, .no-print, .photo-actions, .photo-delete {
+    display: none !important;
+  }
+  .select-add-wrap {
+    display: block !important;
+  }
+
+  body, html {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 10px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .sheet {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  /* ==========================================================================
+     PAGE 1 : PAGES 1, 2 ET 3 REUNIES SUR 1 SEULE PAGE A4 STRICTE
+     ========================================================================== */
+  .print-page-1 {
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    height: 275mm !important;
+    max-height: 275mm !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+  }
+
+  .print-page-1 .official-company-header {
+    margin-bottom: 4px !important;
+    padding-bottom: 2px !important;
+    border-bottom: 1.5px solid #000 !important;
+  }
+  .print-page-1 .company-legal-name { font-size: 14px !important; }
+  .print-page-1 .company-activity-desc { font-size: 9px !important; margin-top: 1px !important; }
+  .print-page-1 .company-header-logo img { max-height: 36px !important; }
+  .print-page-1 .company-header-details { font-size: 7px !important; margin-top: 2px !important; line-height: 1.15 !important; }
+  .print-page-1 .brand {
+    margin-bottom: 4px !important;
+    padding-bottom: 3px !important;
+    border-bottom: 2px solid #a9c49b !important;
+  }
+  .print-page-1 .logo { font-size: 18px !important; }
+  .print-page-1 .logo small { font-size: 7.5px !important; }
+  .print-page-1 .brand h1 { font-size: 15px !important; }
+
+  .print-page-1 .section {
+    margin: 3px 0 !important;
+    break-inside: avoid !important;
+  }
+  .print-page-1 .section-title {
+    padding: 2px 4px !important;
+    font-size: 9.5px !important;
+    background: var(--green) !important;
+    border: 1px solid var(--line) !important;
+  }
+
+  .print-page-1 .grid {
+    border-left: 1px solid var(--line) !important;
+    border-top: 1px solid var(--line) !important;
+  }
+  .print-page-1 .field label {
+    font-size: 8px !important;
+    min-height: 14px !important;
+    padding: 1px 3px !important;
+    background: var(--green) !important;
+    line-height: 1.1 !important;
+  }
+  .print-page-1 .field input,
+  .print-page-1 .field select,
+  .print-page-1 .field textarea {
+    font-size: 8.5px !important;
+    min-height: 16px !important;
+    height: 16px !important;
+    padding: 1px 3px !important;
+    color: #000 !important;
+  }
+
+  .print-page-1 .table-wrap { overflow: visible !important; }
+  .print-page-1 table {
+    font-size: 8px !important;
+    border-collapse: collapse !important;
+  }
+  .print-page-1 th {
+    padding: 1.5px 3px !important;
+    font-size: 8px !important;
+    background: var(--green) !important;
+    color: #000 !important;
+    border: 1px solid var(--line) !important;
+  }
+  .print-page-1 td {
+    padding: 1px 2px !important;
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+    color: #000 !important;
+    border: 1px solid var(--line) !important;
+  }
+  .print-page-1 td input,
+  .print-page-1 td select {
+    padding: 0 2px !important;
+    font-size: 8px !important;
+    height: 14px !important;
+    color: #000 !important;
+  }
+
+  .print-page-1 .result-head {
+    padding: 2px !important;
+    font-size: 9.5px !important;
+    background: var(--green2) !important;
+    border: 1px solid var(--line) !important;
+  }
+  .print-page-1 .signature-grid {
+    border: 1px solid var(--line) !important;
+  }
+  .print-page-1 .signature {
+    padding: 3px !important;
+  }
+  .print-page-1 .signature b {
+    padding: 2px !important;
+    font-size: 8.5px !important;
+    margin: -3px -3px 2px !important;
+    background: var(--green) !important;
+  }
+  .print-page-1 .signature canvas {
+    height: 65px !important;
+    background: #ffffff !important;
+    border: 1px dashed #aaa !important;
+  }
+
+  /* ==========================================================================
+     PAGE 2 : CONTRÔLE DES ENDOSCOPES (GRANDE TAILLE PLEINE PAGE A4 / LONGUE)
+     ========================================================================== */
+  .print-page-2 {
+    page-break-before: always !important;
+    break-before: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    height: 275mm !important;
+    max-height: 275mm !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    box-sizing: border-box !important;
+    gap: 4px !important;
+  }
+
+  .print-page-2 .section {
+    margin: 2px 0 !important;
+    break-inside: avoid !important;
+  }
+  .print-page-2 .section-title {
+    padding: 4px 6px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    background: var(--green) !important;
+    border: 1.5px solid var(--line) !important;
+    text-align: center !important;
+    letter-spacing: 0.5px !important;
+  }
+
+  .print-page-2 .test-card {
+    margin: 2px 0 !important;
+    border: 1.5px solid var(--line) !important;
+    break-inside: avoid !important;
+    background: #fff !important;
+  }
+  .print-page-2 .test-card h3 {
+    margin: 0 !important;
+    padding: 3px 6px !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    background: var(--green) !important;
+    text-align: center !important;
+    border-bottom: 1px solid var(--line) !important;
+  }
+  .print-page-2 .test-meta {
+    background: #f7faf6 !important;
+    border-bottom: 1px solid var(--line) !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr 1fr !important;
+    padding: 3px 6px !important;
+    gap: 8px !important;
+  }
+  .print-page-2 .test-meta label {
+    padding: 1px 3px !important;
+    font-size: 9px !important;
+    font-weight: bold !important;
+    border: none !important;
+  }
+  .print-page-2 .test-meta input,
+  .print-page-2 .test-meta select {
+    font-size: 9px !important;
+    padding: 2px 4px !important;
+    height: 20px !important;
+    margin-top: 2px !important;
+    border: 1px solid #aaa !important;
+  }
+
+  .print-page-2 .table-wrap { overflow: visible !important; }
+  .print-page-2 .test-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    font-size: 9.5px !important;
+    border-collapse: collapse !important;
+    border: 1.5px solid var(--line) !important;
+  }
+  .print-page-2 .test-table th {
+    padding: 3px 4px !important;
+    font-size: 9.5px !important;
+    background: var(--green) !important;
+    color: #000 !important;
+    border: 1px solid var(--line) !important;
+    font-weight: 700 !important;
+  }
+  .print-page-2 .test-table td {
+    padding: 3px 4px !important;
+    font-size: 9.5px !important;
+    line-height: 1.2 !important;
+    color: #000 !important;
+    border: 1px solid var(--line) !important;
+  }
+  .print-page-2 .test-table td.cat-cell {
+    background: var(--green) !important;
+    font-weight: 700 !important;
+    font-size: 9.5px !important;
+    vertical-align: middle !important;
+  }
+  .print-page-2 .test-table td:nth-child(1) { width: 18% !important; }
+  .print-page-2 .test-table td:nth-child(2) { width: 28% !important; }
+  .print-page-2 .test-table td:nth-child(3) { width: 23% !important; white-space: nowrap !important; }
+  .print-page-2 .test-table td:nth-child(4) { width: 31% !important; }
+
+  .print-page-2 .choice {
+    display: flex !important;
+    gap: 6px !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+  }
+  .print-page-2 .choice label {
+    font-size: 8.8px !important;
+    gap: 2px !important;
+    font-weight: 600 !important;
+  }
+  .print-page-2 .choice input {
+    width: 11px !important;
+    height: 11px !important;
+    min-width: 11px !important;
+    margin: 0 !important;
+  }
+  .print-page-2 .test-comment {
+    font-size: 9px !important;
+    min-height: 20px !important;
+    height: 20px !important;
+    padding: 1px 4px !important;
+    border: none !important;
+  }
+
+  .print-page-2 .conclusion {
+    min-height: 55px !important;
+    height: 55px !important;
+    font-size: 9.5px !important;
+    padding: 4px 6px !important;
+    border: 1px solid #aaa !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .print-page-2 .notice {
+    font-size: 8.5px !important;
+    margin: 4px 0 2px 0 !important;
+    line-height: 1.2 !important;
+    color: #b32626 !important;
+    font-weight: bold !important;
+  }
+
+  /* Section Photos : Si vide, masquée pour laisser la page d'endoscope 100% longue */
+  .no-print-empty-photos {
+    display: none !important;
+  }
+  .section-photos {
+    break-inside: avoid !important;
+  }
+  .print-page-2 .photos {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6px !important;
+  }
+  .print-page-2 .photo {
+    border: 1px solid #aaa !important;
+    min-height: 100px !important;
+    max-height: 120px !important;
+    padding: 3px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .print-page-2 .photo img {
+    max-width: 100% !important;
+    max-height: 114px !important;
+    display: block !important;
+    margin: 0 auto !important;
+    object-fit: contain !important;
+  }
+
+  input, select, textarea {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+}</style>
+</head>
+<body>
+<div class="toolbar no-print">
+ <a href="index.html" style="text-decoration:none"><button type="button" class="secondary">← Tableau de bord</button></a>
+ <button type="button" onclick="saveAll()">Enregistrer</button>
+ <button type="button" class="secondary" onclick="loadLocal()">Charger la dernière saisie</button>
+ <button type="button" class="secondary" onclick="exportJSON()">Exporter les données</button>
+ <button type="button" class="secondary" onclick="document.getElementById('importFile').click()">Importer</button>
+ <button type="button" onclick="prepareForPrint(); window.print()">Imprimer / PDF</button>
+ <button type="button" class="secondary" onclick="sendWhatsApp()" style="background:#15803d;">💬 WhatsApp Client</button>
+ <button type="button" class="danger" onclick="if(confirm('Effacer le formulaire ?')) location.reload()">Nouveau formulaire</button>
+ <input id="importFile" type="file" accept="application/json" hidden onchange="importJSON(event)">
+ <small id="saveStatusIndicator">Formulaire connecté (SQLite + Local)</small>
+</div>
+<main class="sheet" id="form">
+<!-- PAGE 1 : PAGES 1, 2 ET 3 REUNIES EN 1 SEULE PAGE A4 -->
+<div class="print-page-1">
+<!-- En-tête officiel S.A.R.L ELECTRON MEDICAL ALGÉRIE -->
+<div class="official-company-header">
+  <div class="company-header-top">
+    <div class="company-header-titles">
+      <h2 class="company-legal-name">S.A.R.L ELECTRON MEDICAL ALGERIE</h2>
+      <p class="company-activity-desc">Importation - Vente - Service Après-Vente de Matériel Médical</p>
+    </div>
+    <div class="company-header-logo">
+      <img src="assets/logo-electron.png" alt="Logo Electron Medical Algérie" onerror="this.style.display='none'">
+    </div>
+  </div>
+  <div class="company-header-details">
+    <p><strong>Siège Social :</strong> Villa N°21 Coopérative Immobilière El Baraka (Ex Takharbouchet) Section 01 Lot N°435 Commune De Birkhadem ALGER-ALGERIE</p>
+    <p><strong>Service Commercial :</strong> 028 17 97 97 / 06-61.71.51.51 / 028 17 92 94 &nbsp;|&nbsp; <strong>Service Après-Vente :</strong> 028 17 94 84</p>
+    <p><strong>Email :</strong> electron.technologie@gmail.com &nbsp;|&nbsp; <strong>Site Web :</strong> www.electron-medical-dz.com</p>
+  </div>
+</div>
+
+<header class="brand"><div class="logo">Electron<small>MEDICAL ALGÉRIE</small></div><h1>VISITE DE CONTRÔLE</h1></header>
+
+<section class="section">
+<div class="section-title">Informations client</div>
+<div class="grid">
+ <div class="field span3"><label>Nom de l’Hôpital / Établissement</label><input name="hospital" list="clientsDatalist" autocomplete="off"><datalist id="clientsDatalist"></datalist></div>
+ <div class="field"><label>OS</label><input name="os"></div>
+ <div class="field"><label>Adresse</label><input name="address"></div>
+ <div class="field"><label>Ville</label><input name="city" list="wilayasDatalist" autocomplete="off"><datalist id="wilayasDatalist"></datalist></div>
+ <div class="field"><label>CP</label><input name="postal"></div>
+ <div class="field"><label>Pays</label><input name="country" value="Algérie"></div>
+ <div class="field"><label>Service</label><input name="service"></div>
+ <div class="field"><label>Contact</label><input name="contact"></div>
+ <div class="field"><label>Téléphone</label><input name="phone" type="tel"></div>
+ <div class="field"><label>Mail</label><input name="email" type="email"></div>
+ <div class="field"><label>Biomédical — Nom</label><input name="biomedical"></div>
+ <div class="field span2"><label>Cadre de Santé — Nom</label><input name="cadre"></div>
+ <div class="field"><label>Infirmière / AS — Nom</label><input name="nurse"></div>
+</div>
+</section>
+
+<section class="section">
+<div class="grid">
+ <div class="field"><label>Date</label><input name="date" type="date"></div>
+ <div class="field"><label>Heure d'arrivée</label><input name="arrival" type="time"></div>
+ <div class="field"><label>Heure de départ</label><input name="departure" type="time"></div>
+ <div class="field"><label>Temps de trajet (A/R)</label><input name="travel" placeholder="Ex. 1 h 30"></div>
+ <div class="field span2"><label>Technicien</label><input name="technician"></div>
+ <div class="field span2"><label>Zone</label><select name="zone"><option value="">Choisir</option><option>Centre</option><option>Est</option><option>Ouest</option><option>Sud</option></select></div>
+</div>
+</section>
+
+<section class="section">
+<div class="section-title">Équipements client</div><p class="no-print" style="margin:7px 0;color:#52616a;font-size:12px">Utilisez le bouton « Ajouter un autre équipement » pour créer une nouvelle ligne. Toutes les références de la liste sont conservées.</p>
+<div class="table-wrap"><table id="equipmentTable"><thead><tr><th>Produit</th><th>Numéro de série</th><th>Version logicielle</th><th>Emplacement</th><th class="no-print">Action</th></tr></thead><tbody></tbody></table></div>
+<div class="row-actions no-print add-controls"><button type="button" onclick="addEquipment()">＋ Ajouter un autre équipement</button></div>
+</section>
+
+<section class="section">
+<div class="section-title">Périphériques</div><p class="no-print" style="margin:7px 0;color:#52616a;font-size:12px">Utilisez le bouton « Ajouter un autre périphérique » pour créer une nouvelle ligne sans modifier les listes de produits et de modèles.</p>
+<div class="table-wrap"><table id="peripheralTable"><thead><tr><th>Produit</th><th>Modèle</th><th>Numéro de série</th><th>Version logicielle</th><th>Emplacement</th><th class="no-print">Action</th></tr></thead><tbody></tbody></table></div>
+<div class="row-actions no-print add-controls"><button type="button" onclick="addPeripheral()">＋ Ajouter un autre périphérique</button></div>
+</section>
+
+<section class="section">
+<div class="result-head">RÉSULTAT DE LA VISITE</div>
+<div class="grid">
+ <div class="field"><label>Nombre de pages du rapport</label><input name="pages" type="number" min="1" value="1"></div>
+ <div class="field span3"><label>Référence / observations générales</label><input name="general_notes"></div>
+</div>
+<div class="signature-grid">
+ <div class="signature"><b>Signature du technicien</b><canvas id="sigTech"></canvas><button class="secondary no-print" onclick="clearSig('sigTech')">Effacer</button></div>
+ <div class="signature"><b>Signature du client</b><canvas id="sigClient"></canvas><button class="secondary no-print" onclick="clearSig('sigClient')">Effacer</button></div>
+</div>
+</section>
+</div><!-- /.print-page-1 -->
+
+<!-- PAGE 2 : PAGES 4, 5 ET 6 REUNIES EN 1 SEULE PAGE A4 -->
+<div class="print-page-2">
+<section class="section">
+<div class="section-title">Contrôle des endoscopes</div>
+<div id="scopeList"></div>
+<div class="row-actions no-print add-controls"><button type="button" onclick="addScope()">＋ Ajouter une autre fiche endoscope</button></div>
+<p class="notice">* Toute manipulation avec un endoscope lors de la visite de contrôle nécessitera obligatoirement un lavage après la visite.</p>
+</section>
+
+<section class="section section-photos">
+<div class="section-title">Images / pièces jointes</div>
+<p>Ajouter des photos de l’équipement, des défauts constatés ou des interventions réalisées.</p>
+<input class="no-print" type="file" id="photosInput" accept="image/*" multiple onchange="addPhotos(event)">
+<div class="row-actions no-print"><button type="button" class="secondary" onclick="clearPhotos()">Supprimer toutes les photos</button></div>
+<div class="photos" id="photos"></div>
+</section>
+
+
+</div><!-- /.print-page-2 -->
+</main>
+<script>
+const products=['VP-7000','BL-7000','VP-4450HD','XL-4450','VP-4400HD','XL-4400','VP-3500HD','EPX-2500','EPX-2200','SU-1','SU-8000','EP-6000','EX-1','EP-8000','EPX-201','EPX-201H','EPX-2200','EPX-2500','EPX-4400','EPX-4450','EPX-3500','EP-7000'];
+const peripherals=['Écran','Imprimante','Chariot ITD','Pompe de Lavage','Insufflateur CO2','Enregistreur USB'];
+const peripheralModels=['Radiance 27" ULTRA','Radiance 26" G2 HB LED','Radiance 24" G2 LED','Radiance 19" HD','UP-D25MD','UP-21MD','UP-25MD','UP-X898MD','GW-1','GW-100','JW-2','PB-20','PB-30','USB-200','USB-300','ITD-03-EUS','ITD-03-EUS+','ITD-03-ISO','ITD-03','ITD-03-GAS','ITD-03-SONO','MEDICART'];
+const scopeModels=['EG-720R','EG-740N','EG-760CT','EG-760R','EG-760Z','EC-720RM/RI/RL','EC-740TM/TL','EC-760P','EC-760R-VM/VI/VL','EC-760Z-VM/VL','EC-760ZP-VM/VL','EG-600WR','EG-600ZW','EG-580RD','EG-580NW2','EC-600WM/WI/WL','EC-600ZW/WL','EC-580RD M/L','EG-530NP','EG-530FP','EG-530WR','EG-530CT','EG-530D','EG-530NW','EC-530MP/LP','EC-530DM/DL','ED-580XT','ED-530XT8','EN-580T','EN-580XP','EI-580BT','EB-580S','EB-580T','EB-530H','EB-530S','EB-530T','EB-530P','EB-530XT','EG-580UR','EG-580UT','EB-530US','EG-530UT2'];
+const testGroups=[
+['Étanchéité',['Test Étanchéité','Test Valve']],
+['Contrôle visuel',['État Général','Tête Distale','État Switchs','État Tube d’insertion','État Tube de liaison','État connecteur et guides lumières','État connecteur électronique']],
+['Test image',['Qualité image','Qualité image (en béquillant)','État sonde']],
+['Béquillage',['Béquillage +/-5%','Absence de jeu dans les manettes','Freins U/D et L/R']],
+['Test Switchs',['1/FR','2/MM','3/RC','4/XX','5/XX']],
+['Canaux',['Canal Opérateur','Canal Aspi','Canal à ballonnet (si Echo-endo)']],
+['Insufflation',['Air','Eau (Stérilisée ou Filtrée)','Pipette']],
+['Jet',['Canal Jet']],
+['Érecteur',['Test Érecteur']]
+];
+let scopeCount=0;
+function options(arr){return '<option value="">Choisissez un élément</option>'+arr.map(x=>`<option>${x}</option>`).join('')}
+
+// Chaque liste déroulante possède son propre catalogue. Les ajouts sont
+// mémorisés sur cet appareil et réapparaissent dans toutes les listes identiques.
+const CUSTOM_LISTS_KEY='electron-visite-custom-dropdown-lists-v1';
+function listKeyFor(select){
+ return [...select.options].map(o=>o.value||o.textContent.trim()).filter((v,i)=>i>0||v!=='').join('||');
+}
+function readCustomLists(){
+ try{return JSON.parse(localStorage.getItem(CUSTOM_LISTS_KEY)||'{}')}catch(e){return {}}
+}
+function saveCustomLists(data){localStorage.setItem(CUSTOM_LISTS_KEY,JSON.stringify(data))}
+function enhanceSelect(select){
+ if(!select || select.dataset.addEnhanced==='1')return;
+ const key=listKeyFor(select);
+ if(!key)return;
+ select.dataset.addEnhanced='1';
+ select.dataset.listKey=key;
+ const saved=readCustomLists()[key]||[];
+ saved.forEach(value=>{
+  if(![...select.options].some(o=>o.value===value)){
+   const opt=document.createElement('option');opt.value=value;opt.textContent=value;select.append(opt);
+  }
+ });
+ const wrap=document.createElement('div');
+ wrap.className='select-add-wrap';
+ select.parentNode.insertBefore(wrap,select);
+ wrap.append(select);
+ const btn=document.createElement('button');
+ btn.type='button';btn.className='select-add-btn no-print';
+ btn.textContent='+';
+ btn.title='Ajouter un élément à cette liste';
+ btn.setAttribute('aria-label','Ajouter un élément à cette liste');
+ btn.addEventListener('click',()=>addOptionToList(btn));
+ wrap.append(btn);
+}
+function enhanceSelects(root=document){
+ root.querySelectorAll('select').forEach(enhanceSelect);
+}
+function addOptionToList(button){
+ const select=button.parentElement.querySelector('select');
+ if(!select)return;
+ const key=select.dataset.listKey;
+ const value=prompt('Saisissez le nouvel élément à ajouter à cette liste :');
+ if(value===null)return;
+ const clean=value.trim();
+ if(!clean){alert('Veuillez saisir un élément.');return;}
+ const existing=[...document.querySelectorAll('select[data-list-key]')].some(s=>
+  s.dataset.listKey===key && [...s.options].some(o=>o.value.toLocaleLowerCase()===clean.toLocaleLowerCase())
+ );
+ if(existing){alert('Cet élément existe déjà dans cette liste.');return;}
+ const lists=readCustomLists();
+ lists[key]=lists[key]||[];
+ lists[key].push(clean);
+ saveCustomLists(lists);
+ document.querySelectorAll('select[data-list-key]').forEach(s=>{
+  if(s.dataset.listKey!==key)return;
+  const opt=document.createElement('option');opt.value=clean;opt.textContent=clean;s.append(opt);
+ });
+ select.value=clean;
+}
+
+function addEquipment(data={}){let tr=document.createElement('tr');tr.innerHTML=`<td><select>${options(products)}</select></td><td><input></td><td><input></td><td><input></td><td class="no-print"><button class="danger" onclick="this.closest('tr').remove()">×</button></td>`;tr.querySelectorAll('select,input').forEach((e,i)=>e.value=data[i]||'');document.querySelector('#equipmentTable tbody').append(tr);enhanceSelects(tr)}
+function addPeripheral(data={}){let tr=document.createElement('tr');tr.innerHTML=`<td><select>${options(peripherals)}</select></td><td><select>${options(peripheralModels)}</select></td><td><input></td><td><input></td><td><input></td><td class="no-print"><button class="danger" onclick="this.closest('tr').remove()">×</button></td>`;tr.querySelectorAll('select,input').forEach((e,i)=>e.value=data[i]||'');document.querySelector('#peripheralTable tbody').append(tr);enhanceSelects(tr)}
+function addScope(data={}){
+ scopeCount++;
+ let id = 'scope' + scopeCount;
+ let card = document.createElement('div');
+ card.className = 'test-card';
+ card.dataset.scope = '1';
+ let rows = '';
+ testGroups.forEach(([group, items]) => {
+  items.forEach((item, j) => {
+   let na = ['État sonde','4/XX','5/XX','Canal à ballonnet (si Echo-endo)','Air','Eau (Stérilisée ou Filtrée)','Pipette','Canal Jet','Test Érecteur'].includes(item);
+   let catTd = j === 0 ? `<td rowspan="${items.length}" class="cat-cell"><b>${group}</b></td>` : '';
+   rows += `<tr>
+    ${catTd}
+    <td>${item}</td>
+    <td><div class="choice"><label><input type="radio" name="${id}_${item}" value="OUI"> OUI</label><label><input type="radio" name="${id}_${item}" value="NON"> NON</label>${na ? `<label><input type="radio" name="${id}_${item}" value="N/A"> N/A</label>` : ''}</div></td>
+    <td><input class="test-comment" placeholder="Commentaire"></td>
+   </tr>`;
+  });
+ });
+ card.innerHTML = `<h3>ENDOSCOPE — FICHE ${scopeCount} <button class="danger no-print" style="float:right;padding:4px 8px" onclick="this.closest('.test-card').remove()">Supprimer</button></h3>
+<div class="test-meta"><label>Modèle<select class="scope-model">${options(scopeModels)}</select></label><label>Numéro de série<input class="scope-sn"></label><label>Nombre d’utilisations<input class="scope-uses" type="number" min="0"></label></div>
+<div class="table-wrap"><table class="test-table"><thead><tr><th style="width:18%;">Catégorie</th><th style="width:28%;">Informations et tests</th><th style="width:23%;">Résultat</th><th style="width:31%;">Commentaires</th></tr></thead><tbody>${rows}</tbody></table></div>
+<div style="padding:8px"><b>Conclusion :</b><textarea class="conclusion" placeholder="Conclusion et recommandations..."></textarea></div>`;
+ document.querySelector('#scopeList').append(card);
+ enhanceSelects(card);
+ card.querySelector('.scope-model').value = data.model || '';
+ card.querySelector('.scope-sn').value = data.sn || '';
+ card.querySelector('.scope-uses').value = data.uses || '';
+ card.querySelector('.conclusion').value = data.conclusion || '';
+}
+function setupSig(id){let c=document.getElementById(id),ctx=c.getContext('2d'),drawing=false;function resize(){let r=c.getBoundingClientRect(),d=window.devicePixelRatio||1,old=c.toDataURL();c.width=r.width*d;c.height=145*d;ctx.scale(d,d);ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#123';if(old&&old.length>1000){let im=new Image();im.onload=()=>ctx.drawImage(im,0,0,r.width,145);im.src=old}}
+resize();window.addEventListener('resize',()=>{});function pos(e){let r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}c.addEventListener('pointerdown',e=>{drawing=true;c.setPointerCapture(e.pointerId);let [x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y)});c.addEventListener('pointermove',e=>{if(!drawing)return;let [x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke()});c.addEventListener('pointerup',()=>drawing=false);c.addEventListener('pointercancel',()=>drawing=false)}
+function clearSig(id){let c=document.getElementById(id);c.getContext('2d').clearRect(0,0,c.width,c.height)}
+function addPhotos(e){
+ [...e.target.files].forEach(f=>{
+  if(!f.type.startsWith('image/'))return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const d=document.createElement('div');d.className='photo';
+   const name=document.createElement('b');name.textContent=f.name;
+   const img=document.createElement('img');img.src=reader.result;img.alt=f.name;
+   const actions=document.createElement('div');actions.className='photo-actions no-print';
+   const remove=document.createElement('button');remove.type='button';remove.className='photo-delete';
+   remove.textContent='Supprimer cette photo';
+   remove.addEventListener('click',()=>{if(confirm('Supprimer cette photo du rapport ?'))d.remove()});
+   actions.append(remove);d.append(name,img,actions);
+   document.getElementById('photos').append(d);
+  };
+  reader.readAsDataURL(f);
+ });
+ e.target.value='';
+}
+function clearPhotos(){
+ const photos=document.querySelectorAll('#photos .photo');
+ if(!photos.length){alert('Aucune photo à supprimer.');return;}
+ if(confirm('Supprimer toutes les photos jointes à ce rapport ?'))document.getElementById('photos').innerHTML='';
+}
+function collect(){let fields={};document.querySelectorAll('#form [name]').forEach(e=>fields[e.name]=e.value);let rows=id=>[...document.querySelectorAll(`#${id} tbody tr`)].map(tr=>[...tr.querySelectorAll('select,input')].map(e=>e.value));let scopes=[...document.querySelectorAll('.test-card')].map(c=>({model:c.querySelector('.scope-model').value,sn:c.querySelector('.scope-sn').value,uses:c.querySelector('.scope-uses').value,conclusion:c.querySelector('.conclusion').value,tests:[...c.querySelectorAll('.test-table tbody tr')].map(tr=>({result:tr.querySelector('input[type=radio]:checked')?.value||'',comment:tr.querySelector('.test-comment').value}))}));return {fields,equipment:rows('equipmentTable'),peripherals:rows('peripheralTable'),scopes,signatures:{tech:document.getElementById('sigTech').toDataURL(),client:document.getElementById('sigClient').toDataURL()},photos:[...document.querySelectorAll('#photos img')].map(i=>i.src)}}
+let _loadedReportId = '';
+let _linkedRevisionId = '';
+let _clientsDirectory = [];
+
+function setSelectOrAdd(selectEl, val) {
+ if (!selectEl || !val) return;
+ const clean = String(val).trim();
+ if (!clean) return;
+ const match = [...selectEl.options].find(o => o.value.toLowerCase() === clean.toLowerCase() || o.textContent.trim().toLowerCase() === clean.toLowerCase());
+ if (match) {
+  selectEl.value = match.value;
+ } else {
+  const opt = document.createElement('option');
+  opt.value = clean;
+  opt.textContent = clean;
+  selectEl.append(opt);
+  selectEl.value = clean;
+ }
+}
+
+function apply(data){
+ if(!data)return;
+ const fields = Object.assign({}, data.fields || {});
+ if (data.client_nom && !fields.hospital) fields.hospital = data.client_nom;
+ if (data.technicien && !fields.technician) fields.technician = data.technicien;
+ if (data.date_intervention && !fields.date) fields.date = data.date_intervention;
+ if (data.wilaya && !fields.city) fields.city = data.wilaya;
+ if (data.ref_number && !fields.os) fields.os = data.ref_number;
+
+ Object.entries(fields).forEach(([k,v])=>{
+  let e=document.querySelector(`[name="${k}"]`);
+  if(e)e.value=v;
+ });
+
+ document.querySelector('#equipmentTable tbody').innerHTML='';
+ if (data.equipment && data.equipment.length) {
+  data.equipment.forEach(addEquipment);
+ } else {
+  for(let i=0;i<12;i++)addEquipment();
+ }
+
+ document.querySelector('#peripheralTable tbody').innerHTML='';
+ if (data.peripherals && data.peripherals.length) {
+  data.peripherals.forEach(addPeripheral);
+ } else {
+  for(let i=0;i<7;i++)addPeripheral();
+ }
+
+ document.getElementById('scopeList').innerHTML='';
+ scopeCount=0;
+ if (data.scopes && data.scopes.length) {
+  data.scopes.forEach(s=>{
+   addScope(s);
+   let c=document.querySelector('#scopeList .test-card:last-child');
+   if (s.model) setSelectOrAdd(c.querySelector('.scope-model'), s.model);
+   s.tests?.forEach((t,i)=>{
+    let tr=c.querySelectorAll('.test-table tbody tr')[i];
+    if(!tr)return;
+    if(t.result){
+     let r=tr.querySelector(`input[value="${t.result}"]`);
+     if(r)r.checked=true;
+    }
+    if(tr.querySelector('.test-comment')) tr.querySelector('.test-comment').value=t.comment||'';
+   });
+  });
+ } else {
+  addScope();
+ }
+
+ ['tech','client'].forEach((k)=>{
+  let src=data.signatures?.[k];
+  if(src){
+   let c=document.getElementById(k==='tech'?'sigTech':'sigClient');
+   if(c){
+    let ctx=c.getContext('2d'), im=new Image();
+    im.onload=()=>{
+     ctx.save();
+     ctx.setTransform(1,0,0,1,0,0);
+     ctx.clearRect(0,0,c.width,c.height);
+     ctx.drawImage(im,0,0,c.width,c.height);
+     ctx.restore();
+    };
+    im.src=src;
+   }
+  }
+ });
+
+ document.getElementById('photos').innerHTML='';
+ (data.photos||[]).forEach(src=>{
+  let d=document.createElement('div');
+  d.className='photo';
+  d.innerHTML='<img src="'+src+'"><div class="photo-actions no-print"><button type="button" class="photo-delete" onclick="if(confirm(\'Supprimer cette photo du rapport ?\')) this.closest(\'.photo\').remove()">Supprimer cette photo</button></div>';
+  document.getElementById('photos').append(d);
+ });
+}
+
+function saveLocal(){
+ localStorage.setItem('electron-visite-controle',JSON.stringify(collect()));
+}
+
+async function saveAll(){
+ const localData = collect();
+ saveLocal();
+
+ const ind = document.getElementById('saveStatusIndicator');
+ if (ind) ind.textContent = 'Enregistrement en cours…';
+
+ try {
+  if (window.API && window.API.saveRapport) {
+   await window.API.ensureConnection();
+   const urlParams = new URLSearchParams(window.location.search);
+   const currentId = urlParams.get('id') || _loadedReportId || '';
+   const revisionId = urlParams.get('revisionId') || _linkedRevisionId || '';
+
+   const payload = {
+    id: currentId,
+    type: 'visite_controle',
+    ref_number: localData.fields.os || urlParams.get('reportRef') || '',
+    client_nom: localData.fields.hospital || 'Établissement',
+    wilaya: localData.fields.city || '',
+    date_intervention: localData.fields.date || new Date().toISOString().slice(0, 10),
+    technicien: localData.fields.technician || '',
+    phone: localData.fields.phone || '',
+    revision_id: revisionId,
+    status: 'enregistre',
+    fields: localData.fields,
+    equipment: localData.equipment,
+    peripherals: localData.peripherals,
+    scopes: localData.scopes,
+    signatures: localData.signatures,
+    photos: localData.photos
+   };
+
+   const res = await window.API.saveRapport(payload);
+   if (res && res.id) {
+    _loadedReportId = res.id;
+    const newUrl = new URL(window.location.href);
+    newUrl.searchParams.set('id', res.id);
+    window.history.replaceState({}, '', newUrl.toString());
+    if (ind) ind.textContent = '✓ Synchronisé SQLite & Local (ID #' + res.id + ')';
+    alert('Rapport de visite de contrôle enregistré avec succès dans SQLite et sur cet appareil !');
+    return;
+   }
+  }
+  if (ind) ind.textContent = '✓ Enregistré sur cet appareil (hors-ligne)';
+  alert('Saisie enregistrée sur cet appareil.');
+ } catch(err) {
+  console.warn('Erreur sauvegarde SQLite:', err);
+  if (ind) ind.textContent = '✓ Enregistré localement (erreur serveur)';
+  alert('Saisie enregistrée localement sur cet appareil.');
+ }
+}
+
+function loadLocal(){let s=localStorage.getItem('electron-visite-controle');if(!s){alert('Aucune sauvegarde locale.');return}apply(JSON.parse(s));alert('Dernière saisie chargée.')}
+function exportJSON(){let b=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='visite-controle-electron.json';a.click();URL.revokeObjectURL(a.href)}
+function importJSON(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{apply(JSON.parse(r.result));alert('Données importées.')}catch{alert('Fichier JSON invalide.')}};r.readAsText(f)}
+
+function sendWhatsApp() {
+ const d = collect();
+ const hospital = d.fields.hospital || 'Établissement';
+ const city = d.fields.city || '';
+ const tech = d.fields.technician || 'Technicien';
+ const phone = d.fields.phone || '';
+ const dateStr = d.fields.date || new Date().toLocaleDateString('fr-FR');
+ const eqCount = (d.equipment || []).filter(r => r && (r[0] || r[1])).length;
+ const scCount = (d.scopes || []).length;
+
+ const msg = `🏥 *ELECTRON MEDICAL ALGÉRIE*
+Distributeur Officiel FUJIFILM Medical Systems
+Compte-Rendu de Visite de Contrôle Technique
+---------------------------------------
+Bonjour,
+
+Notre technicien *${tech}* a réalisé le ${dateStr} la Visite de Contrôle Technique :
+
+• *Établissement :* ${hospital} ${city ? `(${city})` : ''}
+• *Équipements contrôlés :* ${eqCount} appareil(s)
+• *Fiches endoscopes :* ${scCount} endoscope(s)
+• *Observations :* ${d.fields.general_notes || 'Contrôle technique conforme.'}
+
+Le rapport officiel et les signatures sont enregistrés dans le système.
+Merci pour votre confiance.
+
+📞 Service Après-Vente : 028 17 94 84
+📧 electron.technologie@gmail.com`;
+
+ if (window.API && window.API.openWhatsApp) {
+  window.API.openWhatsApp(phone, msg);
+ } else {
+  const cleanPhone = (phone || '').replace(/[^0-9]/g, '');
+  window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+ }
+}
+
+async function initClientsAutocomplete() {
+ try {
+  const base = (window.location && window.location.origin.startsWith('http')) ? '' : 'http://localhost:8085';
+  const res = await fetch(`${base}/api/clients`);
+  if (!res.ok) return;
+  const data = await res.json();
+  _clientsDirectory = data.clients || [];
+  const dl = document.getElementById('clientsDatalist');
+  if (dl) {
+   dl.innerHTML = _clientsDirectory.map(c => `<option value="${(c.raison_sociale || '').replace(/"/g, '&quot;')}">`).join('');
+  }
+  const wd = document.getElementById('wilayasDatalist');
+  if (wd) {
+   const wilayas = [...new Set(_clientsDirectory.map(c => c.wilaya).filter(Boolean))];
+   wd.innerHTML = wilayas.map(w => `<option value="${w.replace(/"/g, '&quot;')}">`).join('');
+  }
+  const hospInput = document.querySelector('[name="hospital"]');
+  if (hospInput) {
+   hospInput.addEventListener('change', () => {
+    const val = hospInput.value.trim().toLowerCase();
+    const match = _clientsDirectory.find(c => (c.raison_sociale || '').toLowerCase() === val);
+    if (!match) return;
+    const setIfEmpty = (n, v) => { const el = document.querySelector(`[name="${n}"]`); if (el && !el.value && v) el.value = v; };
+    setIfEmpty('city', match.wilaya || match.ville || '');
+    setIfEmpty('address', match.adresse || '');
+    setIfEmpty('service', match.service || '');
+    setIfEmpty('contact', match.contact_nom || '');
+    setIfEmpty('phone', match.telephone || '');
+    setIfEmpty('email', match.email || '');
+   });
+  }
+ } catch (e) {}
+}
+
+function prepareForPrint() {
+  const photos = document.getElementById('photos');
+  const secPhotos = document.querySelector('.section-photos');
+  if (secPhotos) {
+    if (!photos || photos.children.length === 0) {
+      secPhotos.classList.add('no-print-empty-photos');
+    } else {
+      secPhotos.classList.remove('no-print-empty-photos');
+    }
+  }
+}
+window.addEventListener('beforeprint', prepareForPrint);
+
+document.addEventListener('DOMContentLoaded', async function() {
+ enhanceSelects(document);
+ for(let i=0;i<12;i++)addEquipment();
+ for(let i=0;i<7;i++)addPeripheral();
+ addScope();
+ setupSig('sigTech');
+ setupSig('sigClient');
+
+ const dateField = document.querySelector('[name="date"]');
+ if (dateField && !dateField.value) {
+  dateField.value = new Date().toISOString().slice(0, 10);
+ }
+
+ initClientsAutocomplete();
+
+ const params = new URLSearchParams(window.location.search);
+ const id = params.get('id');
+ const ind = document.getElementById('saveStatusIndicator');
+
+ if (id && window.API && window.API.getRapportById) {
+  try {
+   await window.API.ensureConnection();
+   const rep = await window.API.getRapportById(id);
+   if (rep) {
+    _loadedReportId = rep.id;
+    let d = rep.data_json ? (typeof rep.data_json === 'string' ? JSON.parse(rep.data_json) : rep.data_json) : (rep.data || rep);
+    apply(d);
+    if (ind) ind.textContent = '✓ Rapport chargé depuis SQLite (ID #' + rep.id + ')';
+   }
+  } catch(e) {
+   console.warn('Erreur chargement rapport:', e);
+  }
+ } else {
+  const setVal = (name, paramKey) => {
+   const v = params.get(paramKey);
+   const el = document.querySelector(`[name="${name}"]`);
+   if (v && el) el.value = v;
+  };
+  setVal('hospital', 'hospital');
+  setVal('city', 'wilaya');
+  setVal('phone', 'phone');
+  setVal('technician', 'technician');
+  setVal('os', 'reportRef');
+  setVal('general_notes', 'conclusion');
+
+  const revId = params.get('revisionId');
+  if (revId) _linkedRevisionId = revId;
+
+  const scopeModel = params.get('scopeModel');
+  const scopeSN = params.get('scopeSN');
+  const conclusion = params.get('conclusion');
+  const firstCard = document.querySelector('#scopeList .test-card');
+  if (firstCard) {
+   if (scopeModel) setSelectOrAdd(firstCard.querySelector('.scope-model'), scopeModel);
+   if (scopeSN) firstCard.querySelector('.scope-sn').value = scopeSN;
+   if (conclusion) firstCard.querySelector('.conclusion').value = conclusion;
+  }
+  if ((params.get('hospital') || revId) && ind) {
+   ind.textContent = revId ? '⚡ Visite pré-remplie (liée à la révision)' : '⚡ Visite pré-remplie depuis la fiche client';
+  }
+ }
+
+ if (params.get('print') === '1') {
+  setTimeout(() => { prepareForPrint(); window.print(); }, 500);
+ }
+});
+</script>
+</body></html>

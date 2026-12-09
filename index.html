@@ -1,0 +1,3732 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Electron SAV">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <title>Plateforme Technico-Commercial — Electron Medical Algérie & Fujifilm</title>
+  <script>
+    // VÉRIFICATION DE SÉCURITÉ IMMÉDIATE : CONNEXION OBLIGATOIRE
+    (function() {
+      try {
+        var isSessionActive = (sessionStorage.getItem('technico_session_active') === 'true') ||
+                              (localStorage.getItem('technico_session_active') === 'true');
+        var token = localStorage.getItem('technico_auth_token') || sessionStorage.getItem('technico_auth_token') ||
+                    localStorage.getItem('technico_auth_token_v1') || sessionStorage.getItem('technico_auth_token_v1');
+        var user = localStorage.getItem('technico_auth_user') || sessionStorage.getItem('technico_auth_user') ||
+                   localStorage.getItem('technico_auth_user_v1') || sessionStorage.getItem('technico_auth_user_v1');
+        if (!isSessionActive || !token || !user) {
+          window.location.replace('login.html?redirect=index.html');
+        }
+      } catch (e) {
+        window.location.replace('login.html?redirect=index.html');
+      }
+    })();
+  </script>
+  <script src="js/theme.js" charset="utf-8"></script>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    .qr-modal-body {
+      text-align: center;
+      padding: 15px 0;
+    }
+    .qr-ip-box {
+      background: var(--teal-soft);
+      border: 1px dashed var(--teal-primary);
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      margin: 15px 0;
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy-dark);
+      word-break: break-all;
+    }
+    .filter-pills-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy-dark);
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-btn:hover, .pill-btn.active {
+      background: var(--navy-dark);
+      color: #ffffff;
+      border-color: var(--navy-dark);
+    }
+    .pill-btn.active-warning {
+      background: #f59e0b;
+      color: #ffffff;
+      border-color: #f59e0b;
+    }
+    .pill-btn.active-danger {
+      background: #e11d48;
+      color: #ffffff;
+      border-color: #e11d48;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Global -->
+  <header class="main-header">
+    <div class="header-container">
+      <div class="brand-section">
+        <div class="brand-logos">
+          <a href="index.html"><img src="assets/electron-medical-logo.png" alt="Electron Medical Algérie" class="logo-em"></a>
+        </div>
+        <div class="brand-text">
+          <h1>PLATEFORME TECHNICO-COMMERCIAL</h1>
+          <p>Electron Medical Algérie · Distributeur Officiel Fujifilm Medical Systems</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Bouton Pill Mode Sombre / Clair [☀️ Mode] -->
+        <button type="button" class="theme-toggle-pill" id="themeToggleBtn" onclick="toggleAppTheme()" title="Basculer entre Mode Sombre et Mode Clair">
+          <span class="theme-icon" id="themeToggleIcon">☀️</span>
+          <span class="theme-label" id="themeToggleText">Mode</span>
+        </button>
+
+        <!-- Bouton + Nouvel Utilisateur (Toujours Visible) -->
+        <button type="button" class="btn" onclick="openNewUserModal()" title="Créer un nouvel utilisateur avec affectation régionale" style="background:#00b87c; color:#ffffff; border:1px solid #00a36d; font-weight:800; font-size:12px; padding:7px 14px; border-radius:20px; display:inline-flex; align-items:center; gap:6px; box-shadow:0 3px 10px rgba(0,184,124,0.35); cursor:pointer;">
+          <span style="font-size:14px; font-weight:900;">＋</span>
+          <span>Nouvel Utilisateur</span>
+        </button>
+
+        <!-- Badge Profil Utilisateur & Région (Toujours Visible) -->
+        <div id="userHeaderBar" style="display:inline-flex; align-items:center; gap:8px; background:#f1f5f9; padding:4px 12px; border-radius:24px; border:1px solid #cbd5e1;">
+          <div style="width:28px; height:28px; border-radius:50%; background:#0f766e; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; flex-shrink:0;" id="hdrUserAvatar">A</div>
+          <div style="line-height:1.15; text-align:left;">
+            <div style="font-weight:700; font-size:12px; color:#0f172a;" id="hdrUserName">Administrateur Principal</div>
+            <div style="display:flex; align-items:center; gap:4px; margin-top:1px;">
+              <span style="font-size:10px; font-weight:700; color:#0f766e;" id="hdrUserRole">Admin</span>
+              <span id="hdrUserRegionBadge" style="display:inline-flex; align-items:center;">
+                <span class="badge-region badge-region-national" style="background:rgba(15,118,110,0.12); color:#0f766e; border:1px solid #0f766e; padding:1px 6px; border-radius:8px; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:3px;">
+                  <span>🇩🇿</span> National
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recherche Universelle Rapide Omnisearch (Ctrl+K) -->
+        <button type="button" class="btn btn-secondary" onclick="openOmnisearchModal()" title="Recherche universelle rapide (Hôpitaux, SN, Wilayas, Techniciens) — Raccourci : Ctrl + K" style="display:inline-flex; align-items:center; gap:6px; font-weight:700;">
+          <span>🔍</span>
+          <span>Recherche...</span>
+          <kbd style="background:rgba(0,0,0,0.15); padding:2px 6px; border-radius:4px; font-size:10px; font-family:monospace; border:1px solid rgba(255,255,255,0.2); color:#00b87c;">Ctrl K</kbd>
+        </button>
+
+        <!-- Centre de Notifications en Direct (Bell & Badge Pulsant) -->
+        <div class="notif-bell-wrapper" style="position:relative; display:inline-block;">
+          <button type="button" class="btn btn-secondary notif-bell-btn" id="notifBellBtn" onclick="toggleNotifPanel(event)" title="Centre de notifications et alertes SAV en direct">
+            <span style="font-size:15px;">🔔</span>
+            <span class="notif-badge-pill" id="notifBadgeCount" style="display:none;">0</span>
+          </button>
+
+          <!-- Dropdown Panneau de Notifications -->
+          <div class="notif-dropdown-card" id="notifPanel" style="display:none; position:absolute; right:0; top:42px; width:380px; max-width:92vw; background:var(--bg-surface, #0d1e27); border:1px solid #1c3d4e; border-radius:16px; box-shadow:0 20px 50px rgba(0,0,0,0.5); z-index:999999; overflow:hidden;">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid #16323f; background:rgba(0,0,0,0.18);">
+              <div style="font-weight:800; font-size:13px; display:flex; align-items:center; gap:8px;">
+                <span>🔔 Notifications & Alertes SAV</span>
+                <span id="notifTotalBadge" style="background:#ef4444; color:#fff; font-size:10px; padding:2px 7px; border-radius:10px; font-weight:800;">0</span>
+              </div>
+              <button type="button" onclick="closeNotifPanel()" style="background:none; border:none; cursor:pointer; font-size:16px; color:#94a3b8;">✕</button>
+            </div>
+            <div id="notifListContainer" style="max-height:360px; overflow-y:auto; padding:8px 12px;">
+              <!-- Rempli dynamiquement -->
+            </div>
+            <div style="padding:10px 14px; border-top:1px solid #16323f; background:rgba(0,0,0,0.1); display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:11px; color:#94a3b8;">Base SQLite Synchronisée</span>
+              <a href="#sectionRevisions" onclick="closeNotifPanel()" style="font-size:11px; font-weight:700; color:#00b87c; text-decoration:none;">Garanties 2 Ans & Révisions →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bouton Déconnexion (Rouge Très Visible) -->
+        <button type="button" class="btn btn-logout-danger" onclick="handleUserLogout()" title="Se déconnecter de la plateforme et changer d'utilisateur" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; font-size:12px; font-weight:800; padding:7px 14px; border-radius:20px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.15s ease; box-shadow:0 2px 8px rgba(220,38,38,0.15);">
+          <span>🚪</span>
+          <span>Déconnexion</span>
+        </button>
+
+        <div id="connectionBadge" class="status-pill offline" style="display:none;">
+          <span class="dot"></span> <b>Connexion...</b>
+        </div>
+        <!-- Nouveautés V4 : Planning SAV, Bilan Exécutif & Étiquette QR -->
+        <button type="button" class="btn btn-secondary" onclick="scrollToCalendar()" title="Consulter le Planning interactif des Tournées & Calendrier SAV" style="font-weight:700;">
+          <span>📅</span> <span>Planning SAV</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="openBilanModal()" title="Générer le Bilan Exécutif et Rapport d'Activité Officiel (PDF / Direction)" style="font-weight:700;">
+          <span>📊</span> <span>Bilan Exécutif</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="openQuickStickerModal()" title="Générer et imprimer une Étiquette SAV Fujifilm avec QR Code pour matériel hospitalier" style="font-weight:700;">
+          <span>🏷️</span> <span>Étiquette QR</span>
+        </button>
+
+        <!-- Nouveautés V5 : Application Mobile PWA, Galerie Photos SAV & Fiabilité MTBF -->
+        <button type="button" class="btn btn-secondary" id="pwaInstallBtn" onclick="installPwaApp()" title="Installer l'application sur cet appareil (Accès direct sur écran d'accueil)" style="display:none; font-weight:700; color:#00b87c; border-color:rgba(0,184,124,0.5);">
+          <span>📲</span> <span>Installer l'App</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="openPhotoGalleryModal()" title="Galerie Photos Avant/Après Réparation & Documentation Visuelle" style="font-weight:700;">
+          <span>📸</span> <span>Photos SAV</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="openReliabilityModal()" title="Cockpit de Fiabilité, Taux de Disponibilité & MTBF/MTTR" style="font-weight:700;">
+          <span>📈</span> <span>Fiabilité MTBF</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="openTourneeModal()" title="Optimiseur de Tournées Techniques & Itinéraires GPS Google Maps / Waze" style="font-weight:700; color:#0284c7; border-color:rgba(2,132,199,0.4);">
+          <span>🗺️</span> <span>Tournées & GPS</span>
+        </button>
+
+        <button class="btn btn-secondary admin-only-item" onclick="openWifiModal()" title="Accéder depuis un smartphone ou une tablette sur le réseau local Wi-Fi">
+          📱 Accès Wi-Fi
+        </button>
+        <a href="RESUME_PLATEFORME_TECHNICO_COMMERCIAL.pdf" target="_blank" class="btn btn-secondary" title="Consulter ou télécharger le résumé officiel de la plateforme au format PDF">
+          📄 Résumé PDF
+        </a>
+        <button class="btn btn-secondary" onclick="API.downloadIcal()" title="Télécharger le fichier calendrier .ICS avec alarmes automatiques à J-10">
+          📅 Calendrier (.ICS)
+        </button>
+        <button class="btn btn-secondary admin-only-item" onclick="openBackupModal()" title="Sauvegarde de la base SQLite sur clé USB ou dossier de secours">
+          💾 Sauvegarde SQLite (USB)
+        </button>
+        <button class="btn btn-secondary" onclick="API.exportExcel()" title="Exporter toute la base de données en tableur Excel CSV">
+          📊 Export Excel
+        </button>
+        <a href="parametres_admin.html" class="btn btn-primary admin-only-item" style="background: #0f766e; border-color: #0f766e;" title="Administration sécurisée, contrôle des paramètres, gestion des comptes et conservation SQLite">
+          🔐 Administration Sécurisée
+        </a>
+        <button class="btn btn-secondary admin-only-item" onclick="API.exportBackup()" title="Sauvegarde JSON intégrale de la base SQLite">
+          💾 Export JSON
+        </button>
+        <button class="btn btn-secondary admin-only-item" onclick="document.getElementById('importBackupInput').click()" title="Restaurer une sauvegarde JSON">
+          📥 Restaurer
+        </button>
+        <input type="file" id="importBackupInput" accept=".json,application/json" hidden onchange="handleRestoreFile(event)">
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- BANDEAU D'ALERTE RAPPEL J-10 & RETARDS (DYNAMIQUE) -->
+    <div id="alertBanner10j" class="alert-banner-10j" style="display: none;">
+      <div class="alert-banner-content">
+        <div class="alert-icon-pulse">🔔</div>
+        <div class="alert-text">
+          <h4 id="alertBannerTitle">RAPPEL RENDEZ-VOUS J-10 : Révisions de Garantie à Planifier !</h4>
+          <p id="alertBannerSubtitle">Des équipements FUJIFILM sous garantie (2 ans) nécessitent leur révision semestrielle dans les 10 prochains jours.</p>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <button class="btn btn-dark" onclick="scrollToRevisions('urgents')">⚡ Voir les Rendez-vous Imminents</button>
+        <button class="btn btn-whatsapp" onclick="openQuickWhatsAppFirstAlert()">💬 WhatsApp (1 Clic)</button>
+        <button class="btn btn-secondary" onclick="API.downloadIcal()">📅 Calendrier (.ICS)</button>
+      </div>
+    </div>
+
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+      <div class="hero-content">
+        <span class="hero-tag">BASE DE DONNÉES SQLITE SOLID v2.1</span>
+        <h2>ESPACE TECHNICO-COMMERCIAL & SAV</h2>
+        <p>Gestion centralisée des Visites de Contrôle, Installations, Formations et suivi des <b>Garanties 2 Ans avec Révisions tous les 6 Mois (Rappels automatiques à J-10)</b>.</p>
+        <div style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="visite_controle.html" class="btn btn-primary">+ Nouvelle Visite de Contrôle</a>
+          <a href="feuille_inspection.html" class="btn btn-primary" style="background: #0f766e; border-color: #0f766e;">+ Feuille d’Inspection</a>
+          <a href="rapport_installation.html" class="btn btn-secondary">+ Nouveau Rapport d'Installation</a>
+          <button class="btn btn-secondary" onclick="openAddWarrantyModal()">🛡️ Déclarer Matériel sous Garantie</button>
+          <a href="parametres_admin.html" class="btn btn-secondary" style="border-color: #0f766e; color: #0f766e; font-weight: 700;">⚙️ Paramètres & Personnalisation</a>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img src="assets/fujifilm-ep8000.png" alt="Processeur FUJIFILM ELUXEO EP-8000">
+        <span>FUJIFILM ELUXEO EP-8000</span>
+      </div>
+      <div class="hero-media">
+        <img src="assets/fujifilm-endoscope.png" alt="Endoscope FUJIFILM">
+        <span>Endoscope Haute Définition</span>
+      </div>
+    </section>
+
+    <!-- KPIs Statistiques -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-info">
+          <div class="stat-value" id="kpiTotal">0</div>
+          <div class="stat-label">Total Rapports</div>
+        </div>
+      </div>
+      <div class="stat-card" style="cursor: pointer;" onclick="scrollToRevisions('urgents')">
+        <div class="stat-icon" style="background: #fef3c7; color: #b45309;">🔔</div>
+        <div class="stat-info">
+          <div class="stat-value" id="kpiAlertes10j" style="color: #b45309;">0</div>
+          <div class="stat-label">Alertes J-10 Révisions</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔬</div>
+        <div class="stat-info">
+          <div class="stat-value" id="kpiVC">0</div>
+          <div class="stat-label">Visites de Contrôle</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #ccfbf1; color: #0f766e;">🔬</div>
+        <div class="stat-info">
+          <div class="stat-value" id="kpiINSP">0</div>
+          <div class="stat-label">Feuilles d’Inspection</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⚙️</div>
+        <div class="stat-info">
+          <div class="stat-value" id="kpiINS">0</div>
+          <div class="stat-label">Installations Client</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #eef2ff; color: #4338ca;">🎓</div>
+        <div class="stat-info">
+          <div class="stat-value" id="kpiFOR" style="color: #4338ca;">0</div>
+          <div class="stat-label">Formations</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+          <div class="stat-value" id="kpiMES">0</div>
+          <div class="stat-label">Mises en Service</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🇩🇿</div>
+        <div class="stat-info">
+          <div class="stat-value" id="kpiWilayas">58</div>
+          <div class="stat-label">Wilayas d'Algérie</div>
+        </div>
+      </div>
+    </div>
+
+        <!-- COCKPIT ANALYTIQUE & GRAPHIQUES VISUELS EN DIRECT -->
+    <section class="analytics-cockpit" id="analyticsCockpit" style="margin-bottom: 30px;">
+      <div class="analytics-header">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:38px;height:38px;border-radius:10px;background:#e6f4f1;color:#0f766e;display:flex;align-items:center;justify-content:center;font-size:18px;">📊</div>
+          <div>
+            <h3 style="margin:0;font-size:16px;font-weight:800;color:var(--navy);">Cockpit Analytique & Performance SAV</h3>
+            <p style="margin:2px 0 0 0;font-size:12px;color:var(--text-muted);">Répartition des interventions, taux d'exécution des révisions et couverture géographique</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="toggleAnalyticsView()" id="btnToggleAnalytics" style="font-size:12px;padding:6px 14px;">
+          <span id="toggleAnalyticsIcon">📊</span> <span id="toggleAnalyticsText">Masquer les Graphiques</span>
+        </button>
+      </div>
+
+      <div class="analytics-grid" id="analyticsGridContent">
+        <!-- 1. Répartition des Types de Rapports -->
+        <div class="analytics-card">
+          <div class="card-head-mini">
+            <h4>Répartition des Interventions</h4>
+            <span class="badge-mini" id="badgeTotalRapportsAnalytic">0 Rapports</span>
+          </div>
+          <div id="chartTypeBars">
+            <!-- Rempli dynamiquement -->
+          </div>
+        </div>
+
+        <!-- 2. Statut des Garanties & Révisions 6 Mois -->
+        <div class="analytics-card">
+          <div class="card-head-mini">
+            <h4>Statut des Révisions 6 Mois</h4>
+            <span class="badge-mini" style="background:#e6f4f1;color:#0f766e;">Cycle 2 Ans</span>
+          </div>
+          <div id="chartWarrantyStatus">
+            <!-- Rempli dynamiquement -->
+          </div>
+        </div>
+
+        <!-- 3. Top Wilayas Actives -->
+        <div class="analytics-card">
+          <div class="card-head-mini">
+            <h4>Top Wilayas Actives</h4>
+            <span class="badge-mini">🇩🇿 Algérie</span>
+          </div>
+          <div id="chartTopWilayas">
+            <!-- Rempli dynamiquement -->
+          </div>
+
+        <!-- 4. Répartition par Territoire Régional (Centre, Est, Ouest, Sud) -->
+        <div class="analytics-card">
+          <div class="card-head-mini">
+            <h4>Territoires Régionaux (Algérie)</h4>
+            <span class="badge-mini">4 Régions</span>
+          </div>
+          <div id="chartRegionsBars">
+            <!-- Rempli dynamiquement -->
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SECTION 3 : CARTE INTERACTIVE RÉGIONALE & TERRITOIRE DZ  -->
+    <!-- ======================================================== -->
+    <div class="algeria-territory-card" id="sectionTerritoryMap">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h3 style="margin:0 0 6px 0; font-size:18px; font-weight:800; display:flex; align-items:center; gap:8px;">
+            <span>🗺️</span> <span>Couverture Territoriale Algérie & Découpage Régional (58 Wilayas)</span>
+          </h3>
+          <p style="margin:0; font-size:13px; color:var(--text-muted);">
+            Cliquez sur l'une des 4 régions pour filtrer instantanément l'ensemble du registre et des interventions.
+          </p>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="resetTerritorySelection()" style="font-size:12px; font-weight:700; padding:6px 14px;">
+          🇩🇿 Voir toute l'Algérie (National)
+        </button>
+      </div>
+
+      <div class="map-grid-layout">
+        <!-- Colonne Gauche : Les 4 Régions Interactives -->
+        <div>
+          <!-- Région Centre -->
+          <div class="region-interactive-box centre" id="cardRegionCentre" onclick="filterByTerritoryCard('Centre')">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span class="region-orb centre" style="width:20px; height:20px;"></span>
+              <div>
+                <div style="font-weight:800; font-size:14px; color:#10b981;">Région Centre</div>
+                <div style="font-size:11px; color:var(--text-muted);">Alger, Blida, Tipaza, Boumerdès, Tizi Ouzou, Médéa, Chlef, Djelfa, Bouira...</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:20px; font-weight:900; color:#10b981;" id="mapCountCentre">0</div>
+              <div style="font-size:10px; font-weight:700; color:var(--text-muted);">rapports</div>
+            </div>
+          </div>
+
+          <!-- Région Est -->
+          <div class="region-interactive-box est" id="cardRegionEst" onclick="filterByTerritoryCard('Est')">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span class="region-orb est" style="width:20px; height:20px;"></span>
+              <div>
+                <div style="font-weight:800; font-size:14px; color:#2563eb;">Région Est</div>
+                <div style="font-size:11px; color:var(--text-muted);">Constantine, Annaba, Sétif, Batna, Skikda, Béjaïa, Tébessa, Guelma, Jijel...</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:20px; font-weight:900; color:#2563eb;" id="mapCountEst">0</div>
+              <div style="font-size:10px; font-weight:700; color:var(--text-muted);">rapports</div>
+            </div>
+          </div>
+
+          <!-- Région Ouest -->
+          <div class="region-interactive-box ouest" id="cardRegionOuest" onclick="filterByTerritoryCard('Ouest')">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span class="region-orb ouest" style="width:20px; height:20px;"></span>
+              <div>
+                <div style="font-weight:800; font-size:14px; color:#f97316;">Région Ouest</div>
+                <div style="font-size:11px; color:var(--text-muted);">Oran, Tlemcen, Mostaganem, Sidi Bel Abbès, Mascara, Tiaret, Saïda, Relizane...</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:20px; font-weight:900; color:#f97316;" id="mapCountOuest">0</div>
+              <div style="font-size:10px; font-weight:700; color:var(--text-muted);">rapports</div>
+            </div>
+          </div>
+
+          <!-- Région Sud -->
+          <div class="region-interactive-box sud" id="cardRegionSud" onclick="filterByTerritoryCard('Sud')">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span class="region-orb sud" style="width:20px; height:20px;"></span>
+              <div>
+                <div style="font-weight:800; font-size:14px; color:#8b5cf6;">Région Sud</div>
+                <div style="font-size:11px; color:var(--text-muted);">Ouargla, Ghardaïa, Biskra, Béchar, Tamanrasset, Adrar, El Oued, Touggourt, Djanet...</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:20px; font-weight:900; color:#8b5cf6;" id="mapCountSud">0</div>
+              <div style="font-size:10px; font-weight:700; color:var(--text-muted);">rapports</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Colonne Droite : Synthèse & Wilayas Clés du Territoire Actif -->
+        <div style="background:rgba(0,0,0,0.12); border:1px solid #16323f; border-radius:14px; padding:18px; min-height:220px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <div style="font-weight:800; font-size:14px; color:#00b87c;" id="territoryPanelTitle">
+                🇩🇿 Synthèse Nationale (58 Wilayas)
+              </div>
+              <span style="font-size:11px; font-weight:800; background:#0f766e; color:#fff; padding:2px 8px; border-radius:10px;" id="territoryActiveBadge">National</span>
+            </div>
+            <div id="territoryDetailStats" style="font-size:12px; color:var(--text-muted); line-height:1.6; margin-bottom:14px;">
+              Sélectionnez une région pour explorer les wilayas actives, les hôpitaux couverts et les équipements sous contrat de garantie.
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Wilayas de la région :</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; max-height:110px; overflow-y:auto;" id="territoryWilayasChips">
+              <!-- Rempli dynamiquement -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- SECTION PLANNING : CALENDRIER VISUEL DES TOURNÉES SAV    -->
+    <!-- ======================================================== -->
+    <section class="sav-calendar-card" id="sectionCalendar" style="scroll-margin-top: 85px;">
+      <div class="calendar-top-controls">
+        <div>
+          <h3 style="margin: 0 0 6px 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+            <span>📅</span> <span>Planning des Tournées Techniques & Calendrier SAV</span>
+          </h3>
+          <p style="margin: 0; font-size: 13px; color: var(--text-muted);">
+            Visualisez les révisions semestrielles, visites de contrôle et interventions par technicien et région.
+          </p>
+        </div>
+
+        <div class="cal-nav-group">
+          <button type="button" class="btn btn-secondary" onclick="changeCalMonth(-1)" style="padding:6px 12px; font-weight:800;">◀</button>
+          <span class="cal-month-title" id="calCurrentMonthLabel">Novembre 2026</span>
+          <button type="button" class="btn btn-secondary" onclick="changeCalMonth(1)" style="padding:6px 12px; font-weight:800;">▶</button>
+          <button type="button" class="btn btn-secondary" onclick="goToCalToday()" style="padding:6px 12px; font-size:12px; font-weight:700;">Aujourd'hui</button>
+        </div>
+      </div>
+
+      <!-- Filtres du Calendrier -->
+      <div class="cal-filters-row" style="margin-bottom: 16px; padding: 10px 14px; background: rgba(0,0,0,0.1); border-radius: 12px; border: 1px solid rgba(255,255,255,0.06);">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label style="font-size:12px; font-weight:700; color:var(--text-muted);">👤 Technicien :</label>
+          <select id="calFilterTech" class="form-input" style="padding:5px 10px; font-size:12px; height:auto; width:auto;" onchange="renderCalendar()">
+            <option value="">Tous les Techniciens SAV</option>
+            <option value="Mustapha B.">Mustapha B. (Technicien SAV)</option>
+            <option value="Karim T.">Karim T. (Commercial)</option>
+            <option value="Dr. Benali">Dr. Benali (Qualité)</option>
+            <option value="Administrateur">Administrateur Principal</option>
+          </select>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label style="font-size:12px; font-weight:700; color:var(--text-muted);">📍 Territoire :</label>
+          <select id="calFilterRegion" class="form-input" style="padding:5px 10px; font-size:12px; height:auto; width:auto;" onchange="renderCalendar()">
+            <option value="">Tous les Territoires (58 Wilayas)</option>
+            <option value="Centre">🟢 Région Centre</option>
+            <option value="Est">🔵 Région Est</option>
+            <option value="Ouest">🟠 Région Ouest</option>
+            <option value="Sud">🟣 Région Sud</option>
+          </select>
+        </div>
+
+        <!-- Légende -->
+        <div style="margin-left:auto; display:flex; gap:12px; align-items:center; font-size:11px; font-weight:700; flex-wrap:wrap;">
+          <span style="display:inline-flex; align-items:center; gap:4px; color:#ef4444;"><span style="width:8px; height:8px; border-radius:50%; background:#ef4444;"></span> Alerte J-10 / Retard</span>
+          <span style="display:inline-flex; align-items:center; gap:4px; color:#00b87c;"><span style="width:8px; height:8px; border-radius:50%; background:#00b87c;"></span> Révision Prévue</span>
+          <span style="display:inline-flex; align-items:center; gap:4px; color:#2563eb;"><span style="width:8px; height:8px; border-radius:50%; background:#2563eb;"></span> Intervention Client</span>
+        </div>
+      </div>
+
+      <!-- En-têtes Jours de la semaine -->
+      <div class="calendar-weekdays-row">
+        <div class="cal-weekday-label">Lun</div>
+        <div class="cal-weekday-label">Mar</div>
+        <div class="cal-weekday-label">Mer</div>
+        <div class="cal-weekday-label">Jeu</div>
+        <div class="cal-weekday-label">Ven</div>
+        <div class="cal-weekday-label">Sam</div>
+        <div class="cal-weekday-label">Dim</div>
+      </div>
+
+      <!-- Grille Dynamique des Jours -->
+      <div class="calendar-days-grid" id="calendarDaysGrid">
+        <!-- Rempli par JavaScript -->
+      </div>
+    </section>
+
+    <!-- NOUVELLE SECTION : SUIVI DES GARANTIES 2 ANS & RÉVISIONS 6 MOIS (RAPPEL J-10) -->
+    <section id="sectionRevisions" style="margin-bottom: 36px; scroll-margin-top: 85px;">
+      <div class="section-title">
+        <h3>🛡️ Suivi des Garanties (2 Ans) & Révisions Tous les 6 Mois (Rappel à J-10)</h3>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="openAddWarrantyModal()">＋ Déclarer un Équipement</button>
+          <button class="btn btn-secondary" onclick="API.downloadIcal()">📅 Calendrier (.ICS)</button>
+          <button class="btn btn-secondary" onclick="loadRevisionsData()">🔄 Actualiser</button>
+        </div>
+      </div>
+
+      <!-- Filtres révisions -->
+      <div class="filter-pills-bar">
+        <button class="pill-btn active" id="btnFilterAll" onclick="setRevisionFilter('')">Toutes les Révisions</button>
+        <button class="pill-btn" id="btnFilterUrgents" onclick="setRevisionFilter('urgents')">⚠️ Alertes J-10 & Retard (<span id="countUrgentsPill">0</span>)</button>
+        <button class="pill-btn" id="btnFilterPlanifie" onclick="setRevisionFilter('A_PLANIFIER')">⏳ À Venir</button>
+        <button class="pill-btn" id="btnFilterEffectue" onclick="setRevisionFilter('EFFECTUE')">✅ Effectuées</button>
+      </div>
+
+      <!-- Table des Révisions et Échéancier -->
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Client / Établissement</th>
+              <th>Matériel & N° Série</th>
+              <th>Wilaya</th>
+              <th>Date Installation</th>
+              <th>Étape Révision</th>
+              <th>Date Échéance</th>
+              <th>Statut & Alerte</th>
+              <th style="text-align: right;">Action Révision</th>
+            </tr>
+          </thead>
+          <tbody id="revisionsTableBody">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 25px;">Chargement des échéances de révision...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- NOUVELLE SECTION : FICHE CLIENT 360° & PARC MATÉRIEL PAR ÉTABLISSEMENT -->
+    <section id="sectionClient360" style="margin-bottom: 36px; scroll-margin-top: 85px;">
+      <div class="section-title">
+        <h3>🏥 Fiche Client 360° & Parc Matériel par Établissement</h3>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <input type="search" id="searchClient360" placeholder="🔍 Filtrer un hôpital..." style="padding: 7px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; min-width: 220px;" oninput="filterClients360List()">
+          <button class="btn btn-secondary" onclick="loadClients360Data()">🔄 Actualiser Clients</button>
+        </div>
+      </div>
+
+      <div class="client-360-container">
+        <!-- Volet gauche : Liste des Établissements -->
+        <div class="client-list-panel" id="client360ListPanel">
+          <div style="text-align: center; padding: 20px; color: var(--text-muted); font-size: 12px;">Chargement des hôpitaux et cliniques...</div>
+        </div>
+
+        <!-- Volet droit : Vue 360° détaillée de l'établissement sélectionné -->
+        <div class="client-details-panel" id="client360DetailsPanel">
+          <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+            Sélectionnez un établissement dans la liste à gauche pour afficher son parc matériel complet, les révisions de garantie et l'historique des rapports.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modules Grid (5 Cartes Interactives) -->
+    <section class="modules-section">
+      <div class="section-title">
+        <h3>Modules & Formulaires Officiels</h3>
+        <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Sélectionnez un document à remplir ou consulter</span>
+      </div>
+
+      <div class="modules-grid">
+        <!-- 01 : Visite de Contrôle -->
+        <a href="visite_controle.html" class="module-card">
+          <span class="module-badge badge-vc">Module 01</span>
+          <h4>Visite de Contrôle</h4>
+          <p>Maintenance préventive, contrôle technique endoscope, étanchéité, béquillage ±5%, switches, photos et doubles signatures.</p>
+          <span class="module-link">Ouvrir le formulaire →</span>
+        </a>
+
+        <!-- 02 : Rapport d'Installation Client -->
+        <a href="rapport_installation.html" class="module-card">
+          <span class="module-badge badge-ins">Module 02</span>
+          <h4>Rapport d’Installation Client</h4>
+          <p>Réception de commande, mise en service des 12 équipements, inventaire consommables, réserves et validation.</p>
+          <span class="module-link">Ouvrir le formulaire →</span>
+        </a>
+
+        <!-- 03 : Rapport de Formation -->
+        <a href="rapport_formation.html" class="module-card">
+          <span class="module-badge badge-for">Module 03</span>
+          <h4>Rapport de Formation</h4>
+          <p>Formation du personnel hospitalier, équipe formée, validation des 8 chapitres constructeur FUJIFILM et émargement.</p>
+          <span class="module-link">Ouvrir le formulaire →</span>
+        </a>
+
+        <!-- 04 : Rapport de Mise en Service -->
+        <a href="rapport_mise_en_service.html" class="module-card">
+          <span class="module-badge badge-mes">Module 04</span>
+          <h4>Rapport de Mise en Service</h4>
+          <p>Intervention officielle, vérification des documents délivrés, contrôles techniques effectués et conformité réglementaire.</p>
+          <span class="module-link">Ouvrir le formulaire →</span>
+        </a>
+
+        <!-- 05 : Procédure d'Installation -->
+        <a href="procedure_installation.html" class="module-card">
+          <span class="module-badge badge-prc">Module 05</span>
+          <h4>Procédure d’Installation</h4>
+          <p>Checklist interactive en 6 étapes : préparation, montage de la colonne, réseau, désinfection et archivage ADV.</p>
+          <span class="module-link">Ouvrir la checklist →</span>
+        </a>
+
+        <!-- 06 : Feuille d’Inspection Technique -->
+        <a href="feuille_inspection.html" class="module-card">
+          <span class="module-badge badge-insp">Module 06</span>
+          <h4>Feuille d’Inspection</h4>
+          <p>Contrôle d’entrée et après réparation, 264 modèles techniques FUJIFILM intégrés, points de contrôle et techniciens personnalisables.</p>
+          <span class="module-link">Ouvrir le formulaire →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Historique et Registre de la Base de Données -->
+    <section>
+      <div class="section-title">
+        <h3>Registre Central des Interventions & Rapports</h3>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary" onclick="loadDashboardData()">🔄 Actualiser</button>
+        </div>
+      </div>
+
+      <!-- Filtres et Recherche -->
+            <!-- Badges de Filtres Rapides & Compteur Dynamique -->
+            <!-- BARRE OFFICIELLE DES 4 RÉGIONS (CENTRE, EST, OUEST, SUD) -->
+      <div class="region-filter-bar">
+        <span style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-right:4px;">Territoires d'Algérie :</span>
+        <button type="button" class="region-pill-btn active btn-all-regions" onclick="setRegionalFilter('', this)">
+          <span>🇩🇿 National (58 Wilayas)</span>
+          <span class="pill-count" id="countRegionAll">0</span>
+        </button>
+        <button type="button" class="region-pill-btn btn-centre" onclick="setRegionalFilter('Centre', this)">
+          <span class="region-orb centre"></span>
+          <span>Région Centre</span>
+          <span class="pill-count" id="countRegionCentre">0</span>
+        </button>
+        <button type="button" class="region-pill-btn btn-est" onclick="setRegionalFilter('Est', this)">
+          <span class="region-orb est"></span>
+          <span>Région Est</span>
+          <span class="pill-count" id="countRegionEst">0</span>
+        </button>
+        <button type="button" class="region-pill-btn btn-ouest" onclick="setRegionalFilter('Ouest', this)">
+          <span class="region-orb ouest"></span>
+          <span>Région Ouest</span>
+          <span class="pill-count" id="countRegionOuest">0</span>
+        </button>
+        <button type="button" class="region-pill-btn btn-sud" onclick="setRegionalFilter('Sud', this)">
+          <span class="region-orb sud"></span>
+          <span>Région Sud</span>
+          <span class="pill-count" id="countRegionSud">0</span>
+        </button>
+      </div>
+
+      <div class="filter-pills-container">
+        <button type="button" class="quick-filter-pill active" onclick="setQuickTypeFilter('', this)">
+          <span>🌐 Tous les documents</span>
+          <span class="pill-count" id="pillCountAll">0</span>
+        </button>
+        <button type="button" class="quick-filter-pill" onclick="setQuickTypeFilter('visite_controle', this)">
+          <span>📋 Visites de Contrôle</span>
+          <span class="pill-count" id="pillCountVC">0</span>
+        </button>
+        <button type="button" class="quick-filter-pill" onclick="setQuickTypeFilter('feuille_inspection', this)">
+          <span>🔬 Feuilles d'Inspection</span>
+          <span class="pill-count" id="pillCountINSP">0</span>
+        </button>
+        <button type="button" class="quick-filter-pill" onclick="setQuickTypeFilter('rapport_installation', this)">
+          <span>⚙️ Installations</span>
+          <span class="pill-count" id="pillCountINS">0</span>
+        </button>
+        <button type="button" class="quick-filter-pill" onclick="setQuickTypeFilter('rapport_formation', this)">
+          <span>🎓 Formations</span>
+          <span class="pill-count" id="pillCountFOR">0</span>
+        </button>
+        <button type="button" class="quick-filter-pill" onclick="setQuickTypeFilter('rapport_mise_en_service', this)">
+          <span>✅ Mises en Service</span>
+          <span class="pill-count" id="pillCountMES">0</span>
+        </button>
+
+        <div class="results-counter-pill" id="resultsCounterBadge">
+          <span>📍</span> <span id="resultsCounterText">0 rapport(s) affiché(s)</span>
+        </div>
+      </div>
+
+      <div class="filter-toolbar">
+        <div class="search-input-group">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="filterSearch" placeholder="Rechercher par Hôpital, N° d'intervention, technicien, SN..." oninput="handleFilterChange()">
+        </div>
+
+        <select class="filter-select" id="filterType" onchange="handleFilterChange()">
+          <option value="">Tous les types de documents</option>
+          <option value="visite_controle">Visite de Contrôle</option>
+          <option value="feuille_inspection">Feuille d’Inspection</option>
+          <option value="rapport_installation">Rapport d'Installation</option>
+          <option value="rapport_formation">Rapport de Formation</option>
+          <option value="rapport_mise_en_service">Mise en Service</option>
+          <option value="procedure_installation">Procédure d'Installation</option>
+        </select>
+
+        <select class="filter-select" id="filterWilaya" onchange="handleFilterChange()">
+          <!-- Rempli par algeria_wilayas.js -->
+        </select>
+
+        <select class="filter-select" id="filterStatus" onchange="handleFilterChange()">
+          <option value="">Tous les statuts</option>
+          <option value="enregistre">Enregistré</option>
+          <option value="brouillon">Brouillon</option>
+        </select>
+      </div>
+
+      <!-- Table des Données -->
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Réf / ID</th>
+              <th>Type de Document</th>
+              <th>Établissement / Hôpital</th>
+              <th>Wilaya</th>
+              <th>Date</th>
+              <th>Technicien</th>
+              <th>Statut</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rapportsTableBody">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 30px;">Chargement des données...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL : DÉCLARATION NOUVEL ÉQUIPEMENT SOUS GARANTIE 2 ANS -->
+    <!-- MODAL NOUVEL UTILISATEUR AVEC SÉLECTION DE RÉGION -->
+  <div class="modal-overlay" id="newUserModal">
+    <div class="modal-box" style="max-width:540px; width:100%;">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:24px;">👤</span>
+          <div>
+            <h3 style="margin:0; font-size:18px; font-weight:800; color:#0f766e;">＋ Nouvel Utilisateur</h3>
+            <p style="margin:0; font-size:12px; color:var(--text-muted);">Création de compte avec affectation régionale (Algérie)</p>
+          </div>
+        </div>
+        <button type="button" class="close-btn" onclick="closeNewUserModal()">✕</button>
+      </div>
+
+      <div>
+        <div id="newUserAlert" style="display:none; background:#fee2e2; border:1px solid #f87171; color:#991b1b; padding:10px 14px; border-radius:8px; font-size:13px; font-weight:700; margin-bottom:14px;"></div>
+
+        <form id="newUserForm" onsubmit="submitNewUser(event)">
+          <div style="margin-bottom:12px; text-align:left;">
+            <label style="display:block; font-size:12px; font-weight:700; color:var(--navy-dark); margin-bottom:5px;">Nom complet & Prénom *</label>
+            <input type="text" id="nuNomComplet" required placeholder="ex: Karim Benali" style="width:100%; height:42px; border:1.5px solid var(--border); border-radius:8px; padding:0 12px; font-size:13px; box-sizing:border-box;">
+          </div>
+
+          <div style="margin-bottom:12px; text-align:left;">
+            <label style="display:block; font-size:12px; font-weight:700; color:var(--navy-dark); margin-bottom:5px;">Identifiant de connexion (Username) *</label>
+            <input type="text" id="nuUsername" required placeholder="ex: k.benali" style="width:100%; height:42px; border:1.5px solid var(--border); border-radius:8px; padding:0 12px; font-size:13px; box-sizing:border-box;">
+          </div>
+
+          <!-- RÉGION D'AFFECTATION -->
+          <div style="margin-bottom:14px; text-align:left; background:rgba(16,185,129,0.08); border:1.5px solid #10b981; padding:12px; border-radius:10px;">
+            <label style="display:block; font-size:13px; font-weight:800; color:#065f46; margin-bottom:6px;">📍 Région d'Affectation (Algérie) *</label>
+            <select id="nuRegion" required style="width:100%; height:44px; border:1.5px solid #10b981; border-radius:8px; padding:0 12px; font-size:13px; font-weight:700; color:#065f46; background:#ffffff; box-sizing:border-box; cursor:pointer;">
+              <option value="Centre">🟢 Région Centre (Alger, Blida, Tipaza, Boumerdès, Tizi Ouzou, Médéa...)</option>
+              <option value="Est">🔵 Région Est (Constantine, Annaba, Sétif, Batna, Skikda, Béjaïa...)</option>
+              <option value="Ouest">🟠 Région Ouest (Oran, Tlemcen, Mostaganem, Sidi Bel Abbès...)</option>
+              <option value="Sud">🟣 Région Sud (Ouargla, Ghardaïa, Biskra, Béchar, Adrar...)</option>
+              <option value="National" selected>🇩🇿 National (Toute l'Algérie / Superviseur 58 Wilayas)</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom:12px; text-align:left;">
+            <label style="display:block; font-size:12px; font-weight:700; color:var(--navy-dark); margin-bottom:5px;">Rôle & Fonction *</label>
+            <select id="nuRole" required style="width:100%; height:42px; border:1.5px solid var(--border); border-radius:8px; padding:0 12px; font-size:13px; font-weight:600; box-sizing:border-box; cursor:pointer;">
+              <option value="technicien">🛠️ Technicien SAV / Ingénieur Biomédical</option>
+              <option value="commercial">💼 Technico-Commercial / ADV</option>
+              <option value="qualite">🔬 Responsable Clinique & Qualité</option>
+              <option value="admin">🛡️ Administrateur Plateforme</option>
+            </select>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; text-align:left;">
+            <div>
+              <label style="display:block; font-size:12px; font-weight:700; color:var(--navy-dark); margin-bottom:5px;">Mot de passe PC *</label>
+              <input type="password" id="nuPassword" required placeholder="Mot de passe" style="width:100%; height:40px; border:1.5px solid var(--border); border-radius:8px; padding:0 12px; font-size:13px; box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block; font-size:12px; font-weight:700; color:var(--navy-dark); margin-bottom:5px;">Code PIN Tablette (4 chiffres) *</label>
+              <input type="text" id="nuPin" maxlength="6" pattern="[0-9]*" required placeholder="ex: 1234" style="width:100%; height:40px; border:1.5px solid var(--border); border-radius:8px; padding:0 12px; font-size:13px; font-weight:800; letter-spacing:3px; text-align:center; box-sizing:border-box;">
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid var(--line); padding-top:14px;">
+            <button type="button" class="btn btn-secondary" onclick="closeNewUserModal()">Annuler</button>
+            <button type="submit" class="btn btn-primary" style="background:#00b87c; border-color:#00a36d; font-weight:800; padding:9px 20px;">
+              <span>✓ Créer l'Utilisateur</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL : RECHERCHE UNIVERSELLE RAPIDE (OMNISEARCH CTRL+K)  -->
+  <!-- ======================================================== -->
+  <div class="omnisearch-overlay" id="omnisearchModal" onclick="if(event.target === this) closeOmnisearchModal()">
+    <div class="omnisearch-modal">
+      <div class="omnisearch-header">
+        <span class="omnisearch-icon">🔍</span>
+        <input type="text" id="omnisearchInput" class="omnisearch-input" placeholder="Rechercher équipement Fujifilm, SN, hôpital, wilaya, technicien..." autocomplete="off" oninput="handleOmnisearchInput(this.value)">
+        <button type="button" onclick="closeOmnisearchModal()" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer; padding:4px 8px;">✕</button>
+      </div>
+      <div style="display:flex; gap:6px; padding:10px 18px; background:rgba(0,0,0,0.15); border-bottom:1px solid #16323f; overflow-x:auto;">
+        <button type="button" class="btn-omni-filter active" id="omniFilterAll" onclick="setOmniCategory('all', this)" style="background:#0f766e; color:#fff; border:none; padding:5px 12px; border-radius:12px; font-size:11px; font-weight:700; cursor:pointer;">Tout (Tous)</button>
+        <button type="button" class="btn-omni-filter" onclick="setOmniCategory('equipment', this)" style="background:#091720; color:#94a3b8; border:1px solid #1b3542; padding:5px 12px; border-radius:12px; font-size:11px; font-weight:700; cursor:pointer;">🔬 Équipements & SN</button>
+        <button type="button" class="btn-omni-filter" onclick="setOmniCategory('client', this)" style="background:#091720; color:#94a3b8; border:1px solid #1b3542; padding:5px 12px; border-radius:12px; font-size:11px; font-weight:700; cursor:pointer;">🏥 Hôpitaux & CHU</button>
+        <button type="button" class="btn-omni-filter" onclick="setOmniCategory('wilaya', this)" style="background:#091720; color:#94a3b8; border:1px solid #1b3542; padding:5px 12px; border-radius:12px; font-size:11px; font-weight:700; cursor:pointer;">📍 Wilayas & Régions</button>
+        <button type="button" class="btn-omni-filter" onclick="setOmniCategory('rapport', this)" style="background:#091720; color:#94a3b8; border:1px solid #1b3542; padding:5px 12px; border-radius:12px; font-size:11px; font-weight:700; cursor:pointer;">📄 Rapports & Visites</button>
+      </div>
+      <div class="omnisearch-results" id="omnisearchResults" style="max-height:380px; overflow-y:auto; padding:8px 12px;">
+        <!-- Rempli dynamiquement -->
+      </div>
+      <div class="omnisearch-footer" style="padding:10px 18px; border-top:1px solid #16323f; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#64748b;">
+        <span>Astuce : Tapez le numéro de série d'un endoscope ou le nom d'un CHU</span>
+        <span>Appuyez sur <kbd style="background:rgba(255,255,255,0.08); padding:1px 5px; border-radius:4px; font-family:monospace; color:#38bdf8;">Échap</kbd> pour fermer</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="addWarrantyModal">
+    <div class="modal-box" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3>🛡️ Déclarer des Équipements sous Garantie 2 Ans</h3>
+        <button class="btn-close" onclick="closeAddWarrantyModal()">×</button>
+      </div>
+
+      <!-- Onglets : Individuel vs Lot Multi-Matériels -->
+      <div style="display:flex; gap:8px; margin-bottom:14px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:8px;">
+        <button type="button" id="tabBtnWarrantySingle" onclick="switchWarrantyTab('single')" class="btn btn-primary" style="font-size:12px; font-weight:800; padding:6px 14px;">
+          ➕ Saisie Individuelle (1 Matériel)
+        </button>
+        <button type="button" id="tabBtnWarrantyBulk" onclick="switchWarrantyTab('bulk')" class="btn btn-secondary" style="font-size:12px; font-weight:800; padding:6px 14px; background:rgba(0,184,124,0.1); color:#00b87c; border:1px solid #00b87c;">
+          📋 Ajout en Lot (Multi-Matériels / Excel)
+        </button>
+      </div>
+
+      <!-- CONTENU 1 : Saisie Individuelle -->
+      <div id="warrantySingleContent">
+        <form id="addWarrantyForm" onsubmit="handleCreateWarrantySubmit(event)">
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+            Génération automatique des <b>4 révisions semestrielles (6, 12, 18, 24 mois)</b> avec <b>rappel J-10</b>.
+          </p>
+        <div class="grid" style="gap: 12px; margin-bottom: 16px;">
+          <div class="field span2">
+            <label>Nom de l’Hôpital / Établissement *</label>
+            <input name="client_nom" id="wClientNom" required placeholder="Ex. EPH Rouiba, CHU Bab El Oued...">
+          </div>
+          <div class="field span2">
+            <label>Wilaya (58) *</label>
+            <select name="wilaya" id="wWilayaSelect" required></select>
+          </div>
+          <div class="field span2">
+            <label>Désignation du Matériel *</label>
+            <input name="materiel" required value="Colonne FUJIFILM ELUXEO EP-8000" placeholder="Processeur, endoscope...">
+          </div>
+          <div class="field span2">
+            <label>Numéro de Série (SN)</label>
+            <input name="numero_serie" placeholder="Ex. SN-884192">
+          </div>
+          <div class="field span2">
+            <label>Date d’Installation (Début Garantie 2 Ans) *</label>
+            <input type="date" name="date_installation" id="wDateInst" required>
+          </div>
+          <div class="field span2">
+            <label>Technicien Responsable</label>
+            <input name="technicien" placeholder="Technicien Electron Medical">
+          </div>
+          <div class="field span2">
+            <label>Téléphone Client (pour rappel)</label>
+            <input name="telephone" type="tel" placeholder="05 / 06 / 07 ...">
+          </div>
+          <div class="field span2">
+            <label>E-mail Client</label>
+            <input name="email" type="email" placeholder="contact@hopital.dz">
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-secondary" onclick="closeAddWarrantyModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary">✓ Créer l'Échéancier & Activer les Rappels</button>
+        </div>
+      </form>
+      </div>
+
+      <!-- CONTENU 2 : Ajout en Lot / Multi-Matériels -->
+      <div id="warrantyBulkContent" style="display:none;">
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+          Collez votre liste depuis <b>Excel</b> ou saisissez plusieurs lignes. Chaque ligne représente un matériel.<br>
+          <b style="color:var(--text-main);">Format par ligne :</b> <code style="background:rgba(0,0,0,0.15); padding:2px 6px; border-radius:4px; color:#00b87c; font-size:11px;">Hôpital | Wilaya | Modèle | N° Série (SN) | Date Installation</code>
+        </p>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="font-size:11px; font-weight:700; color:var(--text-muted);">Liste des matériels à déclarer :</label>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-secondary" onclick="fillWarrantyBulkExample()" style="padding:3px 8px; font-size:11px;">📝 Charger Exemple</button>
+            <label class="btn btn-secondary" style="padding:3px 8px; font-size:11px; cursor:pointer; margin:0;">
+              📂 Importer CSV <input type="file" accept=".csv,.txt" onchange="handleWarrantyCsvImport(event)" style="display:none;">
+            </label>
+          </div>
+        </div>
+
+        <textarea id="warrantyBulkTextarea" rows="7" class="form-input" placeholder="CHU Mustapha Pacha | Alger | FUJIFILM ELUXEO EP-8000 | SN-260810 | 2026-10-15&#10;CHU Bab El Oued | Alger | Vidéocoloscope EC-760R | SN-771920 | 2026-10-20&#10;Clinique El Azhar | Alger | Vidéogastroscope EG-760Z | SN-661040 | 2026-10-22" style="font-family:monospace; font-size:12px; width:100%; box-sizing:border-box; margin-bottom:10px;" oninput="updateBulkItemsPreview()"></textarea>
+
+        <div id="bulkPreviewAlert" style="font-size:12px; font-weight:700; color:#0f766e; margin-bottom:12px; background:rgba(15,118,110,0.08); padding:8px 12px; border-radius:8px;">
+          ⚡ Prêt : <span id="bulkItemsCount">0</span> matériel(s) détecté(s)
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" onclick="closeAddWarrantyModal()">Annuler</button>
+          <button type="button" class="btn btn-primary" onclick="submitWarrantyBulk()" style="background:#00b87c; border-color:#00a36d; font-weight:800;">
+            🚀 Enregistrer tout le Lot dans SQLite
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal Accès Réseau Wi-Fi -->
+  <div class="modal-overlay" id="wifiModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📱 Accès Multi-Appareils (Wi-Fi / Réseau Local)</h3>
+        <button class="btn-close" onclick="closeWifiModal()">×</button>
+      </div>
+      <div class="qr-modal-body">
+        <p>Vous pouvez utiliser cette plateforme Technico-Commerciale directement sur votre <b>tablette, iPad ou smartphone</b> connecté au même réseau Wi-Fi.</p>
+        <div class="qr-ip-box" id="networkUrlDisplay">Chargement de l'adresse...</div>
+        <div style="display:flex; justify-content:center; align-items:center; margin:16px 0; padding:12px; background:#ffffff; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.06); width:fit-content; margin-left:auto; margin-right:auto;">
+          <div id="wifiModalQrContainer"></div>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); text-align:center;">Scannez ce QR Code avec l'appareil photo de votre smartphone ou tablette pour y accéder instantanément !</p>
+      </div>
+      <div style="text-align: right; margin-top: 15px;">
+        <button class="btn btn-primary" onclick="closeWifiModal()">Compris</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : ENVOI RAPPEL WHATSAPP & SMS EN 1 CLIC -->
+  <div class="modal-overlay" id="whatsappModal">
+    <div class="modal-box" style="max-width: 580px;">
+      <div class="modal-header">
+        <h3 style="display: flex; align-items: center; gap: 8px;">
+          <span style="color:#25D366; font-size: 20px;">💬</span> Rappel WhatsApp & SMS — Révision 6 Mois
+        </h3>
+        <button class="btn-close" onclick="closeWhatsAppModal()">×</button>
+      </div>
+      <div style="padding: 5px 0;">
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+          Ce message pré-rédigé respecte la charte officielle <b>Electron Medical Algérie & Fujifilm</b>. Vous pouvez le personnaliser avant l'envoi.
+        </p>
+        <div class="field" style="margin-bottom: 12px;">
+          <label style="font-weight: 800; font-size: 12px;">Numéro WhatsApp / Téléphone du Client (Algérie) :</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="tel" id="waPhoneInput" placeholder="Ex: 0550 12 34 56 ou +213 661..." style="font-size: 14px; font-weight: 750; font-family: monospace;">
+            <a id="waDirectCallBtn" href="#" class="btn-phone" style="white-space: nowrap; font-size: 12px; padding: 0 14px; display: inline-flex; align-items: center;">📞 Appeler</a>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom: 16px;">
+          <label style="font-weight: 800; font-size: 12px;">Texte du Message Professionnel :</label>
+          <textarea id="waMessageText" rows="10" style="font-family: inherit; font-size: 12px; line-height: 1.5; padding: 10px; border-radius: 6px; border: 1px solid var(--border); width: 100%; box-sizing: border-box;"></textarea>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary" onclick="API.copyToClipboard(document.getElementById('waMessageText').value)">
+            📋 Copier le Message
+          </button>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-secondary" onclick="closeWhatsAppModal()">Fermer</button>
+            <button type="button" class="btn-whatsapp" style="font-size: 13px; padding: 9px 16px;" onclick="triggerSendWhatsApp()">
+              🟢 Ouvrir WhatsApp (Web / Mobile)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : ÉTIQUETTE ÉQUIPEMENT OFFICIELLE AVEC QR CODE (IMPRIMABLE) -->
+  <div class="modal-overlay" id="qrModal">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3>📱 Étiquette Matériel & QR Code Officiel</h3>
+        <button class="btn-close" onclick="closeQrModal()">×</button>
+      </div>
+      <div style="padding: 10px 0;">
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; text-align: center;">
+          Étiquette constructeur avec QR Code à coller sur l'équipement. Scannable par smartphone sur site.
+        </p>
+
+        <!-- CARTE ÉTIQUETTE PHYSIQUE FORMAT 80x50 mm -->
+        <div class="label-card-print" id="printableEquipmentLabel">
+          <div class="label-header">
+            <div class="label-logos">
+              <img src="assets/electron-medical-logo.png" alt="Electron Medical" style="height: 24px;">
+            </div>
+            <span class="label-badge-fuji">GARANTIE 2 ANS</span>
+          </div>
+
+          <div class="label-body">
+            <div>
+              <div class="label-field">
+                <strong>ÉQUIPEMENT :</strong>
+                <span id="labelMateriel">FUJIFILM ELUXEO EP-8000</span>
+              </div>
+              <div class="label-field">
+                <strong>NUMÉRO DE SÉRIE :</strong>
+                <span class="label-sn" id="labelSN">SN-FUJI-88412</span>
+              </div>
+              <div class="label-field">
+                <strong>ÉTABLISSEMENT :</strong>
+                <span id="labelClient">CHU Mustapha Bacha</span>
+              </div>
+              <div class="label-field">
+                <strong>PROCHAINE RÉVISION :</strong>
+                <span style="color: #d97706;" id="labelProchaineRev">2026-11-01</span>
+              </div>
+            </div>
+
+            <div class="label-qr-box">
+              <div id="labelQrContainer"></div>
+            </div>
+          </div>
+
+          <div class="label-footer" style="display:flex; flex-direction:column; gap:2px; font-size:8px; line-height:1.2; text-align:center;">
+            <div><strong>SAV Direct :</strong> 028 17 94 84 / 06-61.71.51.51 • <strong>Commercial :</strong> 028 17 97 97 / 028 17 92 94</div>
+            <div><strong>Email :</strong> electron.technologie@gmail.com • <strong>Site Web :</strong> www.electron-medical-dz.com • Birkhadem, ALGER</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 18px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary" onclick="downloadQrPng()">💾 Télécharger Image QR</button>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-secondary" onclick="closeQrModal()">Fermer</button>
+            <button type="button" class="btn btn-primary" onclick="printEquipmentLabel()">🖨️ Imprimer l'Étiquette</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : GESTION DE LA SAUVEGARDE SQLITE (USB / DISQUE) -->
+  <div class="modal-overlay" id="backupModal">
+    <div class="modal-box" style="max-width: 620px;">
+      <div class="modal-header">
+        <h3>💾 Sauvegarde & Sécurité de la Base SQLite</h3>
+        <button class="btn-close" onclick="closeBackupModal()">×</button>
+      </div>
+      <div style="padding: 10px 0;">
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px; margin-bottom: 16px;">
+          <h4 style="margin: 0 0 6px; font-size: 14px; color: #166534; display: flex; align-items: center; gap: 8px;">
+            <span>🛡️</span> Base de Données SQLite Solide (Mode WAL Concurrence & Fiabilité)
+          </h4>
+          <p style="margin: 0; font-size: 12px; color: #15803d; line-height: 1.45;">
+            Toutes vos interventions, révisions 6 mois à J-10 et fiches clients sont stockées de façon sécurisée dans le fichier <b>technico_commercial.db</b>.
+          </p>
+        </div>
+
+        <!-- Option 1 : Téléchargement direct du fichier .db -->
+        <div style="border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 14px; background: #fff;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <strong style="font-size: 13px; color: var(--navy-dark); display: block;">Option 1 : Télécharger le fichier SQLite brut (.db)</strong>
+              <small style="color: var(--text-muted); font-size: 11px;">Copie instantanée du fichier SQLite à copier directement sur une clé USB ou Google Drive.</small>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="API.downloadSqliteBackup()">
+              📥 Télécharger .DB (Clé USB)
+            </button>
+          </div>
+        </div>
+
+        <!-- Option 2 : Créer un snapshot dans backups/ -->
+        <div style="border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 18px; background: #fff;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <strong style="font-size: 13px; color: var(--navy-dark); display: block;">Option 2 : Créer un Snapshot dans le dossier de secours</strong>
+              <small style="color: var(--text-muted); font-size: 11px;">Crée une sauvegarde horodatée dans <code style="background:#f1f5f9;padding:2px 5px;border-radius:4px;">D:\TECHNICO-COMMERCIAL\backups\</code>.</small>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="handleTriggerSnapshot()">
+              📁 Sauvegarder dans Dossier Local
+            </button>
+          </div>
+        </div>
+
+        <!-- Historique des sauvegardes automatiques -->
+        <h4 style="font-size: 13px; margin: 0 0 10px; color: var(--navy-dark);">Historique des Sauvegardes Disponibles :</h4>
+        <div id="backupListContainer" style="max-height: 180px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; padding: 8px; background: #f8fafc; font-size: 12px;">
+          Chargement de la liste...
+        </div>
+
+        <div style="margin-top: 18px; text-align: right;">
+          <button type="button" class="btn btn-secondary" onclick="closeBackupModal()">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : PROCÈS-VERBAL OFFICIEL DE RÉVISION SEMESTRIELLE (A4 IMPRIMABLE) -->
+  <div class="modal-overlay" id="pvModal">
+    <div class="modal-box" style="max-width: 760px; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header no-print">
+        <h3>📄 Procès-Verbal Officiel de Révision Semestrielle</h3>
+        <button class="btn-close" onclick="closePvModal()">×</button>
+      </div>
+
+      <div id="printablePvDocument" style="padding: 15px; background: #fff; color: #000; font-family: 'Segoe UI', Arial, sans-serif;">
+        <!-- EN-TÊTE OFFICIEL S.A.R.L ELECTRON MEDICAL ALGERIE -->
+  <div class="official-company-header">
+    <div class="company-header-top">
+      <div class="company-header-titles">
+        <h1 class="company-legal-name">S.A.R.L ELECTRON MEDICAL ALGERIE</h1>
+        <h2 class="company-activity-desc">Importation - Vente - Service Après-Vente de Matériel Médical</h2>
+      </div>
+      <div class="company-header-logo">
+        <img src="assets/electron-medical-logo.png" alt="Electron Medical Algérie">
+      </div>
+    </div>
+    <div class="company-header-divider"></div>
+    <div class="company-header-details">
+      <p><b>Siège Social :</b> Villa N°21 Coopérative Immobilière El Baraka (Ex Takharbouchet)</p>
+      <p>Section 01 Lot N°435 Commune De Birkhadem ALGER-ALGERIE</p>
+      <p><b>Service Commercial :</b> 028 17 97 97 / 06-61.71.51.51 / 028 17 92 94</p>
+      <p><b>Service Après-Vente :</b> 028 17 94 84</p>
+      <p><b>Email :</b> electron.technologie@gmail.com</p>
+      <p><b>Site Web :</b> www.electron-medical-dz.com</p>
+    </div>
+  </div>
+
+        <!-- Titre du document -->
+        <div style="text-align: center; margin: 15px 0; background: #f0fdf4; border: 1px solid #86efac; padding: 10px; border-radius: 6px;">
+          <h2 style="margin: 0; font-size: 16px; color: #166534; letter-spacing: 0.05em;" id="pvDocTitle">PROCÈS-VERBAL DE MAINTENANCE PRÉVENTIVE SEMESTRIELLE</h2>
+          <div style="font-size: 11px; color: #15803d; font-weight: 700; margin-top: 4px;" id="pvDocRef">RÉFÉRENCE : PV-REV-2026-001</div>
+        </div>
+
+        <!-- Grille Client & Équipement -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; font-size: 12px;">
+          <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px;">
+            <strong style="color: #063740; font-size: 11px; text-transform: uppercase;">Établissement Bénéficiaire :</strong>
+            <div style="font-size: 14px; font-weight: 800; margin: 4px 0;" id="pvClientNom">CHU Mustapha Bacha</div>
+            <div><b>Wilaya :</b> <span id="pvWilaya">16 - Alger</span></div>
+            <div><b>Service :</b> Hépato-Gastro-Entérologie</div>
+            <div><b>Contact / Tél :</b> <span id="pvTelephone">0550 12 34 56</span></div>
+          </div>
+          <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px;">
+            <strong style="color: #063740; font-size: 11px; text-transform: uppercase;">Caractéristiques du Matériel :</strong>
+            <div style="font-size: 14px; font-weight: 800; margin: 4px 0;" id="pvMateriel">FUJIFILM ELUXEO EP-8000</div>
+            <div><b>Numéro de Série :</b> <span style="font-family: monospace; font-weight: 800;" id="pvSN">SN-FUJI-88412</span></div>
+            <div><b>Date Installation :</b> <span id="pvDateInst">2026-05-01</span></div>
+            <div><b>Échéance Révision :</b> <span id="pvDateEcheance" style="font-weight: 700; color: #b45309;">2026-11-01</span></div>
+          </div>
+        </div>
+
+        <!-- Points de Contrôle Normes Fujifilm -->
+        <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 18px;">
+          <thead>
+            <tr style="background: #063740; color: #fff;">
+              <th style="padding: 6px 8px; border: 1px solid #063740; text-align: center; width: 40px;">N°</th>
+              <th style="padding: 6px 8px; border: 1px solid #063740; text-align: left;">Point de Contrôle Technique Constructeur (FUJIFILM)</th>
+              <th style="padding: 6px 8px; border: 1px solid #063740; text-align: center; width: 90px;">Résultat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center;">01</td>
+              <td style="padding: 5px; border: 1px solid #cbd5e1;">Test d'étanchéité à sec & en immersion (Détection de fuite sous pression)</td>
+              <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 800; color: #16a34a;">✓ CONFORME</td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center;">02</td>
+              <td style="padding: 5px; border: 1px solid #cbd5e1;">Qualité de l'image vidéo, balances des blancs et modes spectraux BLI / LCI</td>
+              <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 800; color: #16a34a;">✓ CONFORME</td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center;">03</td>
+              <td style="padding: 5px; border: 1px solid #cbd5e1;">Système de béquillage (Angles Up/Down/Left/Right avec tolérance constructeur ±5%)</td>
+              <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 800; color: #16a34a;">✓ CONFORME</td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center;">04</td>
+              <td style="padding: 5px; border: 1px solid #cbd5e1;">Canaux d'air / eau, canal d'aspiration & vanne jet auxiliaire</td>
+              <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 800; color: #16a34a;">✓ CONFORME</td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center;">05</td>
+              <td style="padding: 5px; border: 1px solid #cbd5e1;">Vérification source lumineuse, connecteur optique et filtres thermiques</td>
+              <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 800; color: #16a34a;">✓ CONFORME</td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center;">06</td>
+              <td style="padding: 5px; border: 1px solid #cbd5e1;">Contrôle sécurité électrique (Courant de fuite & continuité de masse)</td>
+              <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 800; color: #16a34a;">✓ CONFORME</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Conclusion & Signatures -->
+        <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; margin-bottom: 18px; font-size: 11px;">
+          <b>CONCLUSION TECHNIQUE :</b> L'équipement a subi avec succès l'ensemble des vérifications préventives conformément aux directives du constructeur FUJIFILM. Il est déclaré apte au service clinique dans le cadre de la Garantie Constructeur de 2 ans.
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 11px; margin-top: 10px;">
+          <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px; height: 110px;">
+            <strong style="color: #063740;">Visa & Signature Technicien Electron Medical :</strong>
+            <div style="margin-top: 4px;" id="pvTechnicienNom">Technicien Référent</div>
+            <div style="margin-top: 35px; border-top: 1px dashed #cbd5e1; padding-top: 3px; color: #64748b;">Cachet & Signature</div>
+          </div>
+          <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px; height: 110px;">
+            <strong style="color: #063740;">Visa & Cachet Représentant Hôpital / Client :</strong>
+            <div style="margin-top: 4px; font-weight: 700; color: #0f766e;" id="pvDoctorSignerDisplay">Ingénieur Biomédical / Chef de Service</div>
+            <div id="pvDoctorSignatureImgWrap" style="text-align: center; margin: 4px 0; min-height: 38px; display: flex; align-items: center; justify-content: center;">
+              <span style="font-size: 10px; color: #94a3b8; font-style: italic;">(Signature tactile en attente)</span>
+            </div>
+            <div style="border-top: 1px dashed #cbd5e1; padding-top: 3px; color: #64748b; display: flex; justify-content: space-between; align-items: center;">
+              <span>Cachet & Signature</span>
+              <button type="button" class="btn btn-secondary no-print" onclick="openSignatureModal('pv')" style="font-size: 10px; padding: 3px 8px; background: #0f766e; color: #fff; border: none; border-radius: 4px; cursor: pointer;">✍️ Signer sur Écran</button>
+            </div>
+          </div>
+          <!-- Old placeholder hidden -->
+          <div style="display:none">
+            <div style="margin-top: 4px;">Ingénieur Biomédical / Chef de Service</div>
+            <div style="margin-top: 35px; border-top: 1px dashed #cbd5e1; padding-top: 3px; color: #64748b;">Cachet & Signature</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer no-print" style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn btn-secondary" onclick="closePvModal()">Fermer</button>
+        <button type="button" class="btn btn-primary" onclick="printOfficialPv()">🖨️ Imprimer le PV Officiel (A4)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 1 : SIGNATURE TACTILE ÉLECTRONIQUE (CANVAS TABLETTE)-->
+  <!-- ======================================================== -->
+  <div class="modal-overlay" id="signatureModal" onclick="if(event.target === this) closeSignatureModal()">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3>✍️ Signature Tactile Électronique</h3>
+        <button type="button" class="btn-close" onclick="closeSignatureModal()">✕</button>
+      </div>
+      <div style="padding: 10px 0;">
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+          Faites signer le médecin chef, l'ingénieur biomédical ou le technicien avec le doigt ou un stylet sur l'écran tactile.
+        </p>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+          <div style="flex: 1;">
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Nom du Signataire *</label>
+            <input type="text" id="sigSignerName" class="form-input" placeholder="ex: Dr. Benali ou Ing. Biomédical" style="width: 100%; font-size: 13px; font-weight: 700;">
+          </div>
+          <div style="flex: 1;">
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Qualité / Fonction</label>
+            <input type="text" id="sigSignerRole" class="form-input" placeholder="ex: Chef de Service Gastro" style="width: 100%; font-size: 13px;">
+          </div>
+        </div>
+
+        <!-- Boîte Canvas Tactile -->
+        <div class="sig-pad-box" id="sigPadBox">
+          <canvas id="sigCanvas" class="sig-canvas" width="440" height="150"></canvas>
+          <div class="sig-pad-overlay-text" id="sigPromptText">✍️ Signez ici avec le doigt ou un stylet</div>
+        </div>
+
+        <div class="sig-pad-tools">
+          <button type="button" class="btn btn-secondary" onclick="clearSignatureCanvas()" style="font-size: 12px; font-weight: 700;">
+            🗑️ Effacer / Recommencer
+          </button>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-secondary" onclick="closeSignatureModal()">Annuler</button>
+            <button type="button" class="btn btn-primary" onclick="confirmSignature()" style="font-weight: 800;">
+              ✓ Valider la Signature
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 2 : BILAN EXÉCUTIF & RAPPORT D'ACTIVITÉ DIRECTION  -->
+  <!-- ======================================================== -->
+  <div class="modal-overlay" id="bilanExecutifModal" onclick="if(event.target === this) closeBilanModal()">
+    <div class="modal-box" style="max-width: 900px; max-height: 92vh; overflow-y: auto;">
+      <div class="modal-header no-print">
+        <h3>📊 Bilan Exécutif & Rapport d'Activité Officiel</h3>
+        <button type="button" class="btn-close" onclick="closeBilanModal()">✕</button>
+      </div>
+
+      <div style="margin-bottom: 16px;" class="no-print">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: rgba(0,0,0,0.1); padding: 10px 14px; border-radius: 10px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Période du Rapport :</label>
+            <select id="bilanPeriodSelect" class="form-input" style="width: auto; font-size: 12px; font-weight: 700;" onchange="updateBilanContent()">
+              <option value="year2026">Année 2026 (En cours)</option>
+              <option value="q4">4ème Trimestre 2026</option>
+              <option value="month">Mois en cours (Novembre 2026)</option>
+              <option value="all">Historique Intégral National</option>
+            </select>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-secondary" onclick="exportBilanCsv()">📊 Exporter CSV</button>
+            <button type="button" class="btn btn-primary" onclick="printOfficialBilan()">🖨️ Imprimer Rapport PDF (A4)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feuille A4 Officielle Imprimable -->
+      <div class="bilan-sheet" id="printableBilanSheet">
+        <!-- En-tête officiel S.A.R.L ELECTRON MEDICAL ALGERIE -->
+        <div class="official-company-header" style="margin-bottom: 12px;">
+          <div class="company-brand">
+            <div class="company-name">S.A.R.L ELECTRON MEDICAL ALGERIE</div>
+            <div class="company-subtitle">Importation - Vente - Service Après-Vente de Matériel Médical</div>
+            <div class="company-address">Siège Social : Villa N°21 Coopérative Immobilière El Baraka (Ex Takharbouchet) - Section 01 Lot N°435 Commune De Birkhadem ALGER-ALGERIE</div>
+            <div class="company-contacts">
+              <span><strong>Service Commercial :</strong> 028 17 97 97 / 06-61.71.51.51 / 028 17 92 94</span>
+              <span><strong>Service Après-Vente :</strong> 028 17 94 84</span>
+              <span><strong>Email :</strong> electron.technologie@gmail.com</span>
+              <span><strong>Site Web :</strong> www.electron-medical-dz.com</span>
+            </div>
+          </div>
+          <div class="company-logo-box">
+            <img src="assets/electron-medical-logo.png" alt="Electron Medical Algérie" class="company-logo-img">
+          </div>
+        </div>
+        <div class="bilan-head-band">
+          <div>
+            <img src="assets/electron-medical-logo.png" alt="Electron Medical Algérie" style="height: 44px; object-fit: contain;">
+            <div style="font-size: 11px; font-weight: 800; color: #0f766e; margin-top: 4px;">
+              DISTRIBUTEUR OFFICIEL FUJIFILM MEDICAL SYSTEMS EN ALGÉRIE
+            </div>
+            <div style="font-size: 10px; color: #64748b;">
+              Direction SAV & Technique • Agrément MSP • Couverture 58 Wilayas
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 18px; font-weight: 900; color: #0f172a;" id="bilanPeriodTitle">RAPPORT D'ACTIVITÉ 2026</div>
+            <div style="font-size: 11px; font-weight: 700; color: #00b87c;" id="bilanGenDate">Édité le 01/11/2026</div>
+            <div style="font-size: 10px; color: #64748b;">Réf : BILAN-SAV-DZ-2026</div>
+          </div>
+        </div>
+
+        <!-- Section 1 : KPIs Clés -->
+        <div class="bilan-kpi-grid">
+          <div class="bilan-kpi-box">
+            <div class="val" id="bilanKpiTotal">0</div>
+            <div class="lbl">Interventions Total</div>
+          </div>
+          <div class="bilan-kpi-box">
+            <div class="val" id="bilanKpiGaranties" style="color:#00b87c;">0</div>
+            <div class="lbl">Équipements 2 Ans</div>
+          </div>
+          <div class="bilan-kpi-box">
+            <div class="val" id="bilanKpiRevisionsRespect">98%</div>
+            <div class="lbl">SLA Qualité Délais</div>
+          </div>
+          <div class="bilan-kpi-box">
+            <div class="val" id="bilanKpiWilayas" style="color:#2563eb;">58</div>
+            <div class="lbl">Wilayas Déployées</div>
+          </div>
+        </div>
+
+        <!-- Section 2 : Répartition par Territoire -->
+        <div class="bilan-section-title">1. Répartition par Territoire Régional (Algérie)</div>
+        <table class="bilan-table">
+          <thead>
+            <tr>
+              <th>Territoire Régional</th>
+              <th>Wilayas Clés</th>
+              <th>Interventions</th>
+              <th>Part Nationale</th>
+            </tr>
+          </thead>
+          <tbody id="bilanTerritoryTableBody">
+            <!-- Rempli par JavaScript -->
+          </tbody>
+        </table>
+
+        <!-- Section 3 : Activité par Technicien SAV -->
+        <div class="bilan-section-title">2. Charge de Travail & Performance par Technicien SAV</div>
+        <table class="bilan-table">
+          <thead>
+            <tr>
+              <th>Technicien Référent</th>
+              <th>Rôle / Spécialité</th>
+              <th>Région d'Affectation</th>
+              <th>Interventions Effectuées</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody id="bilanTechTableBody">
+            <!-- Rempli par JavaScript -->
+          </tbody>
+        </table>
+
+        <!-- Section 4 : Top Établissements Hospitaliers -->
+        <div class="bilan-section-title">3. Top Établissements Hospitaliers & Cliniques Équipés</div>
+        <table class="bilan-table">
+          <thead>
+            <tr>
+              <th>Établissement / CHU</th>
+              <th>Wilaya</th>
+              <th>Parc Fujifilm Installé</th>
+              <th>Interventions Enregistrées</th>
+            </tr>
+          </thead>
+          <tbody id="bilanClientsTableBody">
+            <!-- Rempli par JavaScript -->
+          </tbody>
+        </table>
+
+        <!-- Signatures Officielles -->
+        <div style="display: flex; justify-content: space-between; margin-top: 30px; padding-top: 14px; border-top: 1px solid #e2e8f0; font-size: 11px;">
+          <div>
+            <strong>Le Responsable SAV & Qualité</strong><br>
+            <span style="color: #64748b;">Electron Medical Algérie</span>
+            <div style="margin-top: 35px; border-top: 1px dashed #cbd5e1; padding-top: 3px;">Visa & Date</div>
+          </div>
+          <div style="text-align: right;">
+            <strong>La Direction Générale</strong><br>
+            <span style="color: #64748b;">Distribution Officielle Fujifilm</span>
+            <div style="margin-top: 35px; border-top: 1px dashed #cbd5e1; padding-top: 3px;">Cachet Officiel</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer no-print" style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn btn-secondary" onclick="closeBilanModal()">Fermer</button>
+        <button type="button" class="btn btn-primary" onclick="printOfficialBilan()">🖨️ Imprimer Bilan Exécutif</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 3 : ÉTIQUETTE SAV FUJIFILM (STICKER HOSPITALIER)   -->
+  <!-- ======================================================== -->
+  <div class="modal-overlay" id="quickStickerModal" onclick="if(event.target === this) closeQuickStickerModal()">
+    <div class="modal-box" style="max-width: 520px;">
+      <div class="modal-header no-print">
+        <h3>🏷️ Étiquette SAV Fujifilm & QR Code Hospitalier</h3>
+        <button type="button" class="btn-close" onclick="closeQuickStickerModal()">✕</button>
+      </div>
+
+      <div style="padding: 10px 0;" class="no-print">
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; text-align: center;">
+          Étiquette officielle à imprimer et coller directement sur le processeur ou l'endoscope à l'hôpital.
+        </p>
+
+        <!-- Sélecteur rapide d'équipement ou saisie libre -->
+        <div style="background: rgba(0,0,0,0.1); padding: 12px 14px; border-radius: 12px; margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.06);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-muted);">Sélectionner un équipement enregistré :</label>
+            <button type="button" onclick="toggleStickerCustomForm()" style="background:none; border:none; color:#00b87c; font-size:11px; font-weight:700; cursor:pointer; text-decoration:underline;">
+              ✏️ Saisie personnalisée
+            </button>
+          </div>
+          <select id="stickerEquipmentSelect" class="form-input" style="width: 100%; font-size: 12px;" onchange="populateStickerFromSelect(this.value)">
+            <option value="">-- Choisir un matériel de la base SQLite --</option>
+          </select>
+
+          <!-- Formulaire de saisie libre / édition instantanée -->
+          <div id="stickerCustomFields" style="display:none; margin-top:12px; padding-top:10px; border-top:1px dashed rgba(255,255,255,0.15);">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
+              <div>
+                <label style="font-size:10px; font-weight:700; color:var(--text-muted);">Modèle Matériel :</label>
+                <input type="text" id="custStkModel" class="form-input" value="FUJIFILM ELUXEO EP-8000" style="padding:4px 8px; font-size:11px;" oninput="onCustomStickerInput()">
+              </div>
+              <div>
+                <label style="font-size:10px; font-weight:700; color:var(--text-muted);">N° de Série (SN) :</label>
+                <input type="text" id="custStkSN" class="form-input" value="SN-FUJI-260810" style="padding:4px 8px; font-size:11px; font-family:monospace;" oninput="onCustomStickerInput()">
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+              <div>
+                <label style="font-size:10px; font-weight:700; color:var(--text-muted);">Hôpital / Établissement :</label>
+                <input type="text" id="custStkClient" class="form-input" value="CHU Mustapha Pacha" style="padding:4px 8px; font-size:11px;" oninput="onCustomStickerInput()">
+              </div>
+              <div>
+                <label style="font-size:10px; font-weight:700; color:var(--text-muted);">Wilaya :</label>
+                <input type="text" id="custStkWilaya" class="form-input" value="16 - Alger" style="padding:4px 8px; font-size:11px;" oninput="onCustomStickerInput()">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ÉTIQUETTE IMPRIMABLE AUTOCOLLANTE -->
+      <div class="fuji-sticker-card" id="fujiStickerContainer">
+        <div class="fuji-sticker-header">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <img src="assets/electron-medical-logo.png" alt="Electron Medical" style="height:32px; object-fit:contain;">
+            <div>
+              <div style="font-size:10px; font-weight:900; color:#063740; line-height:1.1; letter-spacing:0.3px;">S.A.R.L ELECTRON MEDICAL ALGERIE</div>
+              <div style="font-size:8px; font-weight:700; color:#0f766e; text-transform:uppercase;">Distributeur Agréé Matériel Médical Fujifilm</div>
+            </div>
+          </div>
+          <span class="fuji-sticker-badge">GARANTIE 2 ANS</span>
+        </div>
+
+        <div class="fuji-sticker-body">
+          <div class="fuji-sticker-qr-box">
+            <div id="stickerQrTarget"></div>
+            <span class="fuji-sticker-qr-label">Scan SAV Mobile</span>
+          </div>
+
+          <div class="fuji-sticker-info">
+            <div class="fuji-sticker-field"><b>Modèle :</b> <span id="stkMateriel">FUJIFILM ELUXEO EP-8000</span></div>
+            <div class="fuji-sticker-field"><b>N° Série (SN) :</b> <span id="stkSN" style="font-family:monospace; font-weight:800; color:#0f766e;">SN-FUJI-260810</span></div>
+            <div class="fuji-sticker-field"><b>Établissement :</b> <span id="stkClient">CHU Mustapha Pacha</span></div>
+            <div class="fuji-sticker-field"><b>Wilaya :</b> <span id="stkWilaya">16 - Alger (Région Centre)</span></div>
+            <div class="fuji-sticker-field"><b>Installation :</b> <span id="stkDateInst">26/10/2026</span></div>
+            <div class="fuji-sticker-field"><b>Prochaine Révision :</b> <span id="stkProchaineRev" style="color:#e11d48; font-weight:800;">26/04/2027</span></div>
+          </div>
+        </div>
+
+        <div class="fuji-sticker-footer">
+          <div style="display:flex; flex-direction:column; gap:2px; width:100%; text-align:center;">
+            <div style="font-size:8.5px; font-weight:700; color:#063740;">
+              📞 <strong>SAV Direct :</strong> 028 17 94 84 / 06-61.71.51.51 • <strong>Commercial :</strong> 028 17 97 97 / 028 17 92 94
+            </div>
+            <div style="font-size:7.5px; font-weight:600; color:#64748b;">
+              ✉️ electron.technologie@gmail.com • 🌐 www.electron-medical-dz.com • 📍 Birkhadem, ALGER
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Container pour planche A4 (8 étiquettes) invisible à l'écran, actif uniquement lors de l'impression planche -->
+      <div id="stickerSheetPrintContainer" style="display:none;"></div>
+
+      <div class="modal-footer no-print" style="margin-top: 18px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary" onclick="downloadStickerQrImage()">📥 Télécharger Image QR</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary" onclick="closeQuickStickerModal()">Fermer</button>
+          <button type="button" class="btn btn-primary" onclick="printFujiSticker()">🖨️ Imprimer 1 Étiquette (100x60mm)</button>
+          <button type="button" class="btn" style="background:#0f766e; color:#fff;" onclick="printFujiStickerSheet()">📑 Planche A4 (8 Étiquettes)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL V6 : OPTIMISEUR DE TOURNÉES SAV & ITINÉRAIRES GPS  -->
+  <!-- ======================================================== -->
+  <div class="modal-overlay" id="tourneeGpsModal" onclick="if(event.target === this) closeTourneeModal()">
+    <div class="modal-box" style="max-width: 950px; width: 100%;">
+      <div class="modal-header no-print">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:24px;">🗺️</span>
+          <div>
+            <h3 style="margin:0; font-size:18px; font-weight:800; color:#0f766e;">Optimiseur de Tournées SAV & Itinéraires GPS</h3>
+            <p style="margin:0; font-size:12px; color:var(--text-muted);">Planification intelligente des déplacements, calcul kilométrique et navigation Google Maps / Waze</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" onclick="closeTourneeModal()">✕</button>
+      </div>
+
+      <!-- Filtres et Paramètres de la Tournée -->
+      <div class="no-print" style="background:rgba(0,0,0,0.06); padding:12px 16px; border-radius:12px; margin-bottom:14px; display:grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap:10px; align-items:center;">
+        <div>
+          <label style="font-size:11px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:3px;">📍 Territoire d'intervention :</label>
+          <select id="tourRegionSelect" class="form-input" style="font-size:12px; padding:6px 10px;" onchange="loadTourneeCandidates()">
+            <option value="">🇩🇿 Toute l'Algérie (58 Wilayas)</option>
+            <option value="Centre">🟢 Région Centre (Alger, Blida, Médéa, Tipaza...)</option>
+            <option value="Est">🔵 Région Est (Constantine, Sétif, Annaba...)</option>
+            <option value="Ouest">🟠 Région Ouest (Oran, Tlemcen, Mostaganem...)</option>
+            <option value="Sud">🟣 Région Sud (Ouargla, Biskra, Ghardaïa...)</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size:11px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:3px;">👤 Technicien assigné :</label>
+          <select id="tourTechSelect" class="form-input" style="font-size:12px; padding:6px 10px;" onchange="loadTourneeCandidates()">
+            <option value="">Tous les Techniciens SAV</option>
+            <option value="Mustapha B.">Mustapha B. (Technicien SAV)</option>
+            <option value="Karim T.">Karim T. (Commercial / SAV)</option>
+            <option value="Dr. Benali">Dr. Benali (Qualité)</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size:11px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:3px;">📅 Date de mission :</label>
+          <input type="date" id="tourDateInput" class="form-input" style="font-size:12px; padding:5px 8px;">
+        </div>
+
+        <div style="text-align:right;">
+          <button type="button" class="btn btn-secondary" onclick="loadTourneeCandidates()" style="font-size:11px; padding:7px 12px; font-weight:700; margin-top:14px;">
+            🔄 Actualiser
+          </button>
+        </div>
+      </div>
+
+      <!-- Corps : Sélection à gauche & Feuille de Route à droite -->
+      <div class="tour-builder-layout">
+        <!-- Colonne Gauche : Interventions éligibles -->
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h4 style="margin:0; font-size:13px; font-weight:800;">🏥 Interventions & Révisions à Planifier :</h4>
+            <span style="font-size:11px; color:var(--text-muted);">Cochez pour inclure</span>
+          </div>
+          <div id="tourCandidatesList" style="max-height:360px; overflow-y:auto; padding-right:4px;"></div>
+        </div>
+
+        <!-- Colonne Droite : Feuille de Route & Navigation GPS -->
+        <div>
+          <!-- Barre KPI de tournée -->
+          <div class="tour-kpi-bar">
+            <div class="tour-kpi-box">
+              <div style="font-size:10px; font-weight:700; color:var(--text-muted);">Distance Totale</div>
+              <div class="tour-kpi-val" id="tourTotalKm">0 km</div>
+            </div>
+            <div class="tour-kpi-box">
+              <div style="font-size:10px; font-weight:700; color:var(--text-muted);">Temps Estimé</div>
+              <div class="tour-kpi-val" id="tourEstTime" style="color:#0284c7; font-size:14px;">~0h</div>
+            </div>
+            <div class="tour-kpi-box">
+              <div style="font-size:10px; font-weight:700; color:var(--text-muted);">Établissements</div>
+              <div class="tour-kpi-val" id="tourStopsCount" style="color:#8b5cf6;">0</div>
+            </div>
+          </div>
+
+          <h4 style="margin:0 0 10px 0; font-size:13px; font-weight:800; display:flex; justify-content:space-between; align-items:center;">
+            <span>🧭 Ordre de Passage Optimal (GPS) :</span>
+            <span style="font-size:10px; color:#00b87c; font-weight:700;">Boucle intelligente</span>
+          </h4>
+          <div id="tourRoadmapContainer" style="max-height:300px; overflow-y:auto; padding-right:4px; margin-bottom:12px;"></div>
+        </div>
+      </div>
+
+      <!-- Actions : Google Maps, WhatsApp, Impression -->
+      <div class="modal-footer no-print" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.1); padding-top:14px; margin-top:16px; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-primary" onclick="launchFullGoogleMapsRoute()" style="background:#0284c7; border-color:#0284c7; font-weight:800; display:inline-flex; align-items:center; gap:6px;">
+            <span>🚗</span> <span>Lancer Itinéraire Google Maps</span>
+          </button>
+          <button type="button" class="btn" onclick="sendTourneeWhatsApp()" style="background:#25D366; color:#fff; border:none; font-weight:800; display:inline-flex; align-items:center; gap:6px;">
+            <span>💬</span> <span>Envoyer sur WhatsApp</span>
+          </button>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-secondary" onclick="closeTourneeModal()">Fermer</button>
+          <button type="button" class="btn btn-primary" onclick="printTourneeMission()">🖨️ Imprimer Ordre de Mission A4</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL V5 : GALERIE PHOTOS AVANT / APRÈS RÉPARATION SAV    -->
+  <!-- ======================================================== -->
+  <div class="modal-overlay" id="photoGalleryModal" onclick="if(event.target === this) closePhotoGalleryModal()">
+    <div class="modal-box" style="max-width: 820px; width: 100%;">
+      <div class="modal-header no-print">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:24px;">📸</span>
+          <div>
+            <h3 style="margin:0; font-size:18px; font-weight:800;">Galerie Photos SAV : Avant / Après Réparation</h3>
+            <p style="margin:0; font-size:12px; color:var(--text-muted);">Documentation visuelle des pannes et vérification de conformité après remise en état</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" onclick="closePhotoGalleryModal()">✕</button>
+      </div>
+
+      <div class="no-print" style="margin-bottom: 14px; background: rgba(0,0,0,0.08); padding: 12px 16px; border-radius: 12px;">
+        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Équipement associé :</div>
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px;">
+          <select id="photoEquipmentSelect" class="form-input" style="font-size: 12px;" onchange="onPhotoEquipmentSelect(this.value)">
+            <option value="">-- Sélectionner un équipement ou saisie libre --</option>
+          </select>
+          <input type="text" id="photoTargetModel" class="form-input" placeholder="Modèle (ex: EP-8000)" style="font-size: 12px;">
+          <input type="text" id="photoTargetSN" class="form-input" placeholder="N° Série (SN)" style="font-size: 12px; font-family:monospace;">
+        </div>
+        <input type="hidden" id="photoTargetClient">
+      </div>
+
+      <!-- Colonnes Avant vs Après -->
+      <div class="photo-upload-columns">
+        <!-- Colonne 1 : Avant Intervention -->
+        <div class="photo-upload-card card-avant">
+          <div class="photo-upload-head">
+            <h4>🔴 Constat & Pannes Avant (<span id="countPhotosAvant">0</span>)</h4>
+            <label class="photo-upload-btn-label btn-upload-red no-print">
+              📷 Ajouter Photo
+              <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotoUpload('avant', event)" style="display:none;">
+            </label>
+          </div>
+          <div class="photo-grid" id="gridPhotosAvant"></div>
+        </div>
+
+        <!-- Colonne 2 : Après Intervention -->
+        <div class="photo-upload-card card-apres">
+          <div class="photo-upload-head">
+            <h4>🟢 Matériel Réparé Après (<span id="countPhotosApres">0</span>)</h4>
+            <label class="photo-upload-btn-label btn-upload-green no-print">
+              📷 Ajouter Photo
+              <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotoUpload('apres', event)" style="display:none;">
+            </label>
+          </div>
+          <div class="photo-grid" id="gridPhotosApres"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer no-print" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px;">
+        <span style="font-size: 11px; color: var(--text-muted);">Les photos sont automatiquement compressées et sauvegardées localement.</span>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-secondary" onclick="closePhotoGalleryModal()">Fermer</button>
+          <button type="button" class="btn btn-primary" onclick="printPhotoInspectionReport()">🖨️ Imprimer Rapport Photo A4</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Agrandissement Photo Lightbox -->
+  <div class="modal-overlay" id="photoPreviewModal" onclick="closePhotoPreviewModal()">
+    <div style="position:relative; max-width:90vw; max-height:90vh;">
+      <button type="button" onclick="closePhotoPreviewModal()" style="position:absolute; top:-14px; right:-14px; background:#ef4444; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-size:18px; font-weight:800; cursor:pointer;">✕</button>
+      <img id="fullPreviewImg" src="" alt="Photo plein écran" style="max-width:100%; max-height:85vh; border-radius:12px; box-shadow:0 25px 60px rgba(0,0,0,0.6);">
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL V5 : COCKPIT FIABILITÉ PARC & MTBF / MTTR          -->
+  <!-- ======================================================== -->
+  <div class="modal-overlay" id="reliabilityModal" onclick="if(event.target === this) closeReliabilityModal()">
+    <div class="modal-box" style="max-width: 820px; width: 100%;">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:24px;">📈</span>
+          <div>
+            <h3 style="margin:0; font-size:18px; font-weight:800;">Cockpit Fiabilité & Taux de Disponibilité du Parc SAV</h3>
+            <p style="margin:0; font-size:12px; color:var(--text-muted);">Indicateurs industriels de maintenance biomédicale (MTBF, MTTR, Disponibilité)</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" onclick="closeReliabilityModal()">✕</button>
+      </div>
+
+      <!-- 4 Cartes KPI -->
+      <div class="reliability-kpi-grid">
+        <div class="rel-kpi-card">
+          <div class="rel-kpi-label">Disponibilité Globale</div>
+          <div class="rel-kpi-val" id="kpiTauxDispo">98.6%</div>
+          <div class="rel-kpi-sub">Parc opérationnel</div>
+        </div>
+        <div class="rel-kpi-card">
+          <div class="rel-kpi-label">MTBF (Temps Moyen / Panne)</div>
+          <div class="rel-kpi-val" id="kpiMTBF" style="color:#0284c7;">6.1 Mois</div>
+          <div class="rel-kpi-sub">182 jours sans incident</div>
+        </div>
+        <div class="rel-kpi-card">
+          <div class="rel-kpi-label">MTTR (Temps de Réparation)</div>
+          <div class="rel-kpi-val" id="kpiMTTR" style="color:#f59e0b;">36h</div>
+          <div class="rel-kpi-sub">Remise en service rapide</div>
+        </div>
+        <div class="rel-kpi-card">
+          <div class="rel-kpi-label">Total Équipements Suivis</div>
+          <div class="rel-kpi-val" id="kpiTotalParc" style="color:#8b5cf6;">12</div>
+          <div class="rel-kpi-sub">Garanties & Révisions 2 Ans</div>
+        </div>
+      </div>
+
+      <!-- Répartition des Causes de Pannes Fréquentes -->
+      <div style="background:rgba(0,0,0,0.06); padding:14px; border-radius:12px; margin-bottom:18px;">
+        <h4 style="margin:0 0 10px 0; font-size:13px; font-weight:800;">🔬 Top 5 des Composants & Causes de Pannes Récurrentes :</h4>
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:12px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+              <span>1. Gaine de béquillage perforée / dégradée</span>
+              <b>32%</b>
+            </div>
+            <div style="background:rgba(255,255,255,0.1); border-radius:6px; height:8px; overflow:hidden;">
+              <div style="background:#ef4444; width:32%; height:100%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+              <span>2. Infiltration d'eau / Défaut d'étanchéité au testeur</span>
+              <b>24%</b>
+            </div>
+            <div style="background:rgba(255,255,255,0.1); border-radius:6px; height:8px; overflow:hidden;">
+              <div style="background:#f59e0b; width:24%; height:100%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+              <span>3. Rayure lentille distale / Baisse luminosité fibres</span>
+              <b>18%</b>
+            </div>
+            <div style="background:rgba(255,255,255,0.1); border-radius:6px; height:8px; overflow:hidden;">
+              <div style="background:#0284c7; width:18%; height:100%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+              <span>4. Canal opérateur déformé par passage d'accessoires</span>
+              <b>15%</b>
+            </div>
+            <div style="background:rgba(255,255,255,0.1); border-radius:6px; height:8px; overflow:hidden;">
+              <div style="background:#8b5cf6; width:15%; height:100%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+              <span>5. Jeu mécanique ou câbles de béquillage détendus</span>
+              <b>11%</b>
+            </div>
+            <div style="background:rgba(255,255,255,0.1); border-radius:6px; height:8px; overflow:hidden;">
+              <div style="background:#10b981; width:11%; height:100%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tableau Santé Technique par Établissement -->
+      <h4 style="margin:0 0 8px 0; font-size:13px; font-weight:800;">🏥 Santé Technique & Disponibilité par Hôpital / Clinique :</h4>
+      <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
+        <table class="table" style="font-size:12px; margin:0;">
+          <thead>
+            <tr>
+              <th>Établissement</th>
+              <th>Wilaya</th>
+              <th style="text-align:center;">Équipements</th>
+              <th style="text-align:center;">Révisions Réalisées</th>
+              <th>Indice de Santé SAV</th>
+            </tr>
+          </thead>
+          <tbody id="reliabilityTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px; margin-top:14px;">
+        <button type="button" class="btn btn-secondary" onclick="exportReliabilityCsv()">📥 Exporter Données Fiabilité (CSV)</button>
+        <button type="button" class="btn btn-primary" onclick="closeReliabilityModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/qrcode.min.js"></script>
+  <script src="js/features_v4.js" charset="utf-8"></script>
+  <script src="js/features_v5.js" charset="utf-8"></script>
+  <script src="js/features_v6_tournees.js" charset="utf-8"></script>
+  <script src="js/algeria_wilayas.js" charset="utf-8"></script>
+  <script src="js/auth.js" charset="utf-8"></script>
+  <script src="js/api.js" charset="utf-8"></script>
+  <script>
+    const TYPE_LABELS = {
+      'visite_controle': { label: 'Visite de Contrôle', badge: 'badge-vc', url: 'visite_controle.html' },
+      'feuille_inspection': { label: "Feuille d'Inspection", badge: 'badge-insp', url: 'feuille_inspection.html' },
+      'rapport_installation': { label: "Installation Client", badge: 'badge-ins', url: 'rapport_installation.html' },
+      'rapport_formation': { label: 'Formation', badge: 'badge-for', url: 'rapport_formation.html' },
+      'rapport_mise_en_service': { label: 'Mise en Service', badge: 'badge-mes', url: 'rapport_mise_en_service.html' },
+      'procedure_installation': { label: "Procédure d'Install.", badge: 'badge-prc', url: 'procedure_installation.html' }
+    };
+
+    let currentRevisionFilter = '';
+
+    
+    // =========================================================================
+    // NOUVEAUTÉ PROFESSIONNELLE : COCKPIT ANALYTICS & STATISTIQUES EN DIRECT
+    // =========================================================================
+
+    function toggleAnalyticsView() {
+      const grid = document.getElementById('analyticsGridContent');
+      const text = document.getElementById('toggleAnalyticsText');
+      const icon = document.getElementById('toggleAnalyticsIcon');
+      if (grid.style.display === 'none') {
+        grid.style.display = 'grid';
+        text.textContent = 'Masquer les Graphiques';
+        icon.textContent = '📊';
+      } else {
+        grid.style.display = 'none';
+        text.textContent = 'Afficher les Graphiques';
+        icon.textContent = '📍ˆ';
+      }
+    }
+
+        let currentRegionFilter = '';
+
+    function setRegionalFilter(region, btn) {
+      currentRegionFilter = region;
+      document.querySelectorAll('.region-filter-bar .region-pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      applyFilters();
+    }
+
+    function setQuickTypeFilter(type, btn) {
+      document.querySelectorAll('.filter-pills-container .quick-filter-pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const select = document.getElementById('filterType');
+      if (select) {
+        select.value = type;
+        applyFilters();
+      }
+    }
+
+    function renderAnalyticsCockpit(stats, allRapports, revisionsStats) {
+      if (!stats) return;
+
+      const total = stats.total_rapports || 0;
+      const byType = stats.by_type || {};
+
+      // 1. Barres de répartition par type d'intervention
+      const typeConfig = [
+        { key: 'visite_controle', label: 'Visites de Contrôle', color: '#0f766e', count: byType.visite_controle || 0 },
+        { key: "feuille_inspection", label: "Feuilles d'Inspection", color: "#00b87c", count: byType.feuille_inspection || 0 },
+        { key: 'rapport_installation', label: 'Installations Client', color: '#0284c7', count: byType.rapport_installation || 0 },
+        { key: 'rapport_formation', label: 'Formations Certifiées', color: '#6366f1', count: byType.rapport_formation || 0 },
+        { key: 'rapport_mise_en_service', label: 'Mises en Service', color: '#10b981', count: byType.rapport_mise_en_service || 0 }
+      ];
+
+      const typeBarsHtml = typeConfig.map(tc => {
+        const pct = total > 0 ? Math.round((tc.count / total) * 100) : 0;
+        return `
+          <div class="stat-bar-row">
+            <div class="stat-bar-header">
+              <span>${tc.label}</span>
+              <span style="font-weight:800;color:${tc.color};">${tc.count} (${pct}%)</span>
+            </div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill" style="width:${pct}%;background:${tc.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      const elTypeBars = document.getElementById('chartTypeBars');
+      if (elTypeBars) elTypeBars.innerHTML = typeBarsHtml;
+
+      // 2. Statut des Garanties & Révisions 6 Mois
+      const revs = stats.revisions_stats || {};
+      const revTotal = (revs.total || 0);
+      const revDone = (revs.effectue || 0);
+      const revUrgent = (revs.alertes_10j || 0);
+      const revLate = (revs.en_retard || 0);
+      const revPending = Math.max(0, revTotal - revDone - revLate);
+
+      const warrantyHtml = `
+        <div class="stat-bar-row">
+          <div class="stat-bar-header">
+            <span>✓ Révisions Effectuées</span>
+            <span style="color:#00b87c;font-weight:800;">${revDone}</span>
+          </div>
+          <div class="stat-bar-track">
+            <div class="stat-bar-fill" style="width:${revTotal > 0 ? (revDone/revTotal)*100 : 0}%;background:#00b87c;"></div>
+          </div>
+        </div>
+        <div class="stat-bar-row">
+          <div class="stat-bar-header">
+            <span>â³ À Venir (Sous 6 Mois)</span>
+            <span style="color:#0284c7;font-weight:800;">${revPending}</span>
+          </div>
+          <div class="stat-bar-track">
+            <div class="stat-bar-fill" style="width:${revTotal > 0 ? (revPending/revTotal)*100 : 0}%;background:#0284c7;"></div>
+          </div>
+        </div>
+        <div class="stat-bar-row">
+          <div class="stat-bar-header">
+            <span>📍” Alertes J-10 Imminentes</span>
+            <span style="color:#f59e0b;font-weight:800;">${revUrgent}</span>
+          </div>
+          <div class="stat-bar-track">
+            <div class="stat-bar-fill" style="width:${revTotal > 0 ? (revUrgent/revTotal)*100 : 0}%;background:#f59e0b;"></div>
+          </div>
+        </div>
+        ${revLate > 0 ? `
+          <div class="stat-bar-row">
+            <div class="stat-bar-header">
+              <span>🚨 Révisions en Retard</span>
+              <span style="color:#ef4444;font-weight:800;">${revLate}</span>
+            </div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill" style="width:${(revLate/revTotal)*100}%;background:#ef4444;"></div>
+            </div>
+          </div>
+        ` : ''}
+      `;
+      const elWarranty = document.getElementById('chartWarrantyStatus');
+      if (elWarranty) elWarranty.innerHTML = warrantyHtml;
+
+      // 3. Top Wilayas Actives en Algérie
+      if (Array.isArray(allRapports)) {
+        const countsByWilaya = {};
+        allRapports.forEach(r => {
+          if (r.wilaya && r.wilaya !== '-' && r.wilaya.trim() !== '') {
+            countsByWilaya[r.wilaya] = (countsByWilaya[r.wilaya] || 0) + 1;
+          }
+        });
+        const sortedWilayas = Object.entries(countsByWilaya)
+          .sort((a,b) => b[1] - a[1])
+          .slice(0, 5);
+
+        const maxCount = sortedWilayas[0] ? sortedWilayas[0][1] : 1;
+        const wilayasHtml = sortedWilayas.length > 0 ? sortedWilayas.map(([w, c]) => {
+          const wPct = Math.round((c / maxCount) * 100);
+          return `
+            <div class="stat-bar-row">
+              <div class="stat-bar-header">
+                <span>📍 ${w}</span>
+                <span style="font-weight:800;color:#0f766e;">${c} doc(s)</span>
+              </div>
+              <div class="stat-bar-track">
+                <div class="stat-bar-fill" style="width:${wPct}%;background:linear-gradient(90deg, #0f766e, #00b87c);"></div>
+              </div>
+            </div>
+          `;
+        }).join('') : '<p style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px 0;">Données wilayas en cours de synchronisation...</p>';
+
+                const elWilayas = document.getElementById('chartTopWilayas');
+        if (elWilayas) elWilayas.innerHTML = wilayasHtml;
+
+        // 4. Répartition par Territoire Régional (Centre, Est, Ouest, Sud)
+        const regionCounts = { Centre: 0, Est: 0, Ouest: 0, Sud: 0 };
+        allRapports.forEach(r => {
+          const reg = getRegionByWilaya(r.wilaya);
+          if (reg && regionCounts[reg.code] !== undefined) {
+            regionCounts[reg.code]++;
+          }
+        });
+
+        const totalRe = allRapports.length;
+        const setRegPill = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setRegPill('countRegionAll', totalRe);
+        setRegPill('countRegionCentre', regionCounts.Centre);
+        setRegPill('countRegionEst', regionCounts.Est);
+        setRegPill('countRegionOuest', regionCounts.Ouest);
+        setRegPill('countRegionSud', regionCounts.Sud);
+
+        const regConfig = [
+          { key: 'Centre', nom: 'Région Centre', orb: 'centre', color: '#10b981', count: regionCounts.Centre },
+          { key: 'Est',    nom: 'Région Est',    orb: 'est',    color: '#2563eb', count: regionCounts.Est },
+          { key: 'Ouest',  nom: 'Région Ouest',  orb: 'ouest',  color: '#f97316', count: regionCounts.Ouest },
+          { key: 'Sud',    nom: 'Région Sud',    orb: 'sud',    color: '#8b5cf6', count: regionCounts.Sud }
+        ];
+
+        const regHtml = regConfig.map(rg => {
+          const rPct = totalRe > 0 ? Math.round((rg.count / totalRe) * 100) : 0;
+          return `
+            <div class="stat-bar-row">
+              <div class="stat-bar-header">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <span class="region-orb ${rg.orb}"></span>
+                  <b>${rg.nom}</b>
+                </span>
+                <span style="color:${rg.color};font-weight:800;">${rg.count} (${rPct}%)</span>
+              </div>
+              <div class="stat-bar-track">
+                <div class="stat-bar-fill" style="width:${rPct}%;background:${rg.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const elRegBars = document.getElementById('chartRegionsBars');
+        if (typeof updateTerritoryCardStats === 'function') updateTerritoryCardStats(allRapports, regionCounts);
+        if (elRegBars) elRegBars.innerHTML = regHtml;
+      }
+    }
+
+    async function loadDashboardData() {
+      // 0. Vérifier la connexion avec la base SQLite
+      await API.ensureConnection();
+
+      // 1. Initialiser les sélecteurs Wilayas
+      const filterWilaya = document.getElementById('filterWilaya');
+      if (filterWilaya && filterWilaya.children.length <= 1) populateWilayaSelect(filterWilaya);
+      const wWilaya = document.getElementById('wWilayaSelect');
+      if (wWilaya && wWilaya.children.length <= 1) populateWilayaSelect(wWilaya);
+
+      // 2. Charger les KPIs
+      try {
+        const stats = await API.getStats();
+        if (stats) {
+          const setKpi = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val !== undefined && val !== null ? val : 0;
+          };
+          setKpi('kpiTotal', stats.total_rapports);
+          setKpi('kpiVC', stats.by_type?.visite_controle);
+          setKpi('kpiINSP', stats.by_type?.feuille_inspection);
+          setKpi('kpiINS', stats.by_type?.rapport_installation);
+          setKpi('kpiFOR', stats.by_type?.rapport_formation);
+          setKpi('kpiMES', stats.by_type?.rapport_mise_en_service);
+          setKpi('kpiAlertes10j', stats.revisions_stats?.alertes_10j);
+          if (stats.by_type) {
+            const setPill = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || 0; };
+            setPill('pillCountAll', stats.total_rapports);
+            setPill('pillCountVC', stats.by_type.visite_controle);
+            setPill('pillCountINSP', stats.by_type.feuille_inspection);
+            setPill('pillCountINS', stats.by_type.rapport_installation);
+            setPill('pillCountFOR', stats.by_type.rapport_formation);
+            setPill('pillCountMES', stats.by_type.rapport_mise_en_service);
+            const badgeTot = document.getElementById('badgeTotalRapportsAnalytic');
+            if (badgeTot) badgeTot.textContent = `${stats.total_rapports || 0} Rapports`;
+          }
+          const allReps = await API.getRapports({});
+          window.__allRapports = allReps;
+          renderAnalyticsCockpit(stats, allReps);
+        }
+      } catch (errKpi) {
+        console.warn('Erreur chargement KPIs:', errKpi);
+      }
+
+      // 3. Charger les alertes à J-10 et révisions
+      try {
+        await loadRevisionsData();
+      } catch (errRev) {
+        console.warn('Erreur chargement révisions:', errRev);
+      }
+
+      // 4. Charger la Fiche Client 360° & Parc Matériel
+      try {
+        await loadClients360Data();
+      } catch (err360) {
+        console.warn('Erreur chargement 360 clients:', err360);
+      }
+
+      // 5. Charger la table des rapports
+      try {
+        await applyFilters();
+      } catch (errRep) {
+        console.warn('Erreur chargement rapports:', errRep);
+      }
+
+      // 6. Mettre à jour le Calendrier & Planning SAV (V4)
+      if (typeof renderCalendar === 'function') {
+        renderCalendar();
+      }
+    }
+
+    async function loadRevisionsData() {
+      // Récupérer les alertes urgentes (J-10 et en retard)
+      const alertes = await API.getAlertes10Jours();
+      if (typeof updateLiveNotifications === 'function') updateLiveNotifications(alertes, window.__allRapports);
+      const banner = document.getElementById('alertBanner10j');
+      const countUrgentsPill = document.getElementById('countUrgentsPill');
+      if (countUrgentsPill) countUrgentsPill.textContent = alertes.length;
+
+      if (alertes.length > 0) {
+        banner.style.display = 'flex';
+        const hasRetard = alertes.some(a => a.est_en_retard);
+        banner.className = 'alert-banner-10j' + (hasRetard ? ' has-retard' : '');
+
+        const retardCount = alertes.filter(a => a.est_en_retard).length;
+        const rappelCount = alertes.filter(a => !a.est_en_retard).length;
+
+        let title = `🔔 RAPPEL RENDEZ-VOUS J-10 : ${alertes.length} Révision(s) de Garantie à Effectuer !`;
+        let subtitle = '';
+        if (rappelCount > 0) subtitle += `<b>${rappelCount} révision(s)</b> dans les 10 prochains jours. `;
+        if (retardCount > 0) subtitle += `<span style="color:#e11d48;font-weight:800;">🚨 ${retardCount} révision(s) en retard !</span>`;
+
+        document.getElementById('alertBannerTitle').innerHTML = title;
+        document.getElementById('alertBannerSubtitle').innerHTML = subtitle;
+      } else {
+        banner.style.display = 'none';
+      }
+
+      // Charger la table complète des révisions avec filtre
+      const revisions = await API.getRevisions({ statut: currentRevisionFilter });
+      renderRevisionsTable(revisions);
+      if (typeof renderCalendar === 'function') {
+        renderCalendar();
+      }
+    }
+
+    function setRevisionFilter(filter) {
+      currentRevisionFilter = filter;
+      document.querySelectorAll('.filter-pills-bar .pill-btn').forEach(b => b.classList.remove('active', 'active-warning', 'active-danger'));
+      if (!filter) document.getElementById('btnFilterAll').classList.add('active');
+      else if (filter === 'urgents') document.getElementById('btnFilterUrgents').classList.add('active-warning');
+      else if (filter === 'A_PLANIFIER') document.getElementById('btnFilterPlanifie').classList.add('active');
+      else if (filter === 'EFFECTUE') document.getElementById('btnFilterEffectue').classList.add('active');
+      loadRevisionsData();
+    }
+
+    function scrollToRevisions(filter = '') {
+      if (filter) setRevisionFilter(filter);
+      const sec = document.getElementById('sectionRevisions');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    window.__revisionsMap = window.__revisionsMap || {};
+
+    function renderRevisionsTable(revisions) {
+      const tbody = document.getElementById('revisionsTableBody');
+      if (!revisions || revisions.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 30px; color: var(--text-muted);">
+              Aucune révision ne correspond à ce filtre.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      window.__revisionsMap = {};
+      revisions.forEach(r => { window.__revisionsMap[r.id] = r; });
+
+      tbody.innerHTML = revisions.map(r => {
+        let badgeHtml = '';
+        let rowStyle = '';
+
+        if (r.statut === 'EFFECTUE') {
+          badgeHtml = `<span class="badge-effectue">✓ Effectuée</span>`;
+        } else if (r.statut === 'EN_RETARD') {
+          badgeHtml = `<span class="badge-retard">🚨 En retard (${Math.abs(r.jours_restants)}j)</span>`;
+          rowStyle = 'background: #fff5f5;';
+        } else if (r.statut === 'RAPPEL_10J') {
+          badgeHtml = `<span class="badge-rappel10j">⚠️ Rendez-vous dans ${r.jours_restants}j</span>`;
+          rowStyle = 'background: #fffdf5;';
+        } else {
+          badgeHtml = `<span class="badge-planifie">📅 Dans ${r.jours_restants}j</span>`;
+        }
+
+        // Lien pour créer la visite de contrôle en 1 clic pré-remplie
+        const params = new URLSearchParams({
+          revisionId: r.id || '',
+          hospital: r.client_nom || '',
+          wilaya: r.wilaya || '',
+          scopeModel: r.materiel || '',
+          scopeSN: r.numero_serie || '',
+          technician: r.technicien || '',
+          reportRef: `VC-REV-${r.numero_revision || '1'}-${new Date().getFullYear()}`,
+          phone: r.telephone || '',
+          conclusion: `Révision semestrielle (${r.titre_revision || ''}) effectuée sous garantie 2 ans.`
+        });
+        const createVcUrl = `visite_controle.html?${params.toString()}`;
+        const viewVcUrl = r.visite_rapport_id ? `visite_controle.html?id=${encodeURIComponent(r.visite_rapport_id)}` : '';
+        const escapedId = escapeHtml(r.id);
+
+        return `
+          <tr style="${rowStyle}">
+            <td>
+              <strong>${escapeHtml(r.client_nom)}</strong>
+              ${r.telephone ? `<br><small style="color:var(--text-muted);">📞 <a href="tel:${escapeHtml(r.telephone)}" style="color:inherit;text-decoration:none;">${escapeHtml(r.telephone)}</a></small>` : ''}
+            </td>
+            <td>
+              <b>${escapeHtml(r.materiel)}</b>
+              ${r.numero_serie ? `<br><small style="color:var(--text-muted);font-family:monospace;font-weight:700;">SN : ${escapeHtml(r.numero_serie)}</small>` : ''}
+            </td>
+            <td><div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;"><span>${escapeHtml(r.wilaya || '-')}</span>${getRegionBadgeHtml(r.wilaya)}</div></td>
+            <td>${escapeHtml(r.date_installation || '-')}</td>
+            <td><b>${escapeHtml(r.titre_revision)}</b></td>
+            <td><b>${escapeHtml(r.date_echeance)}</b></td>
+            <td>${badgeHtml}</td>
+            <td style="text-align: right;">
+              <div class="actions-cell" style="justify-content: flex-end; gap: 4px;">
+                ${viewVcUrl ? `
+                  <a href="${viewVcUrl}" class="btn btn-secondary" style="padding: 5px 8px; font-size: 11px;" title="Ouvrir la Visite de Contrôle liée">
+                    👁️ Visite
+                  </a>
+                ` : `
+                  <a href="${createVcUrl}" class="btn btn-primary" style="padding: 5px 8px; font-size: 11px;" title="Créer la Visite de Contrôle pré-remplie en 1 clic">
+                    ⚡ Visite
+                  </a>
+                `}
+                <button type="button" class="btn-whatsapp" onclick="openWhatsAppModalForRevision('${escapedId}')" title="Envoyer rappel WhatsApp au client">
+                  💬
+                </button>
+                <button type="button" class="btn-qr" onclick="openQrLabelModal('${escapeHtml(r.materiel)}', '${escapeHtml(r.numero_serie)}', '${escapeHtml(r.client_nom)}', '${escapeHtml(r.wilaya)}', '${escapeHtml(r.date_installation)}', '${escapeHtml(r.date_echeance)}', '${escapeHtml(r.titre_revision)}')" title="Imprimer Étiquette avec QR Code">
+                  📱
+                </button>
+                <button type="button" class="btn-icon" onclick="openPvModal('${escapedId}')" title="Générer Procès-Verbal de Révision A4 officiel">
+                  📄
+                </button>
+                <button type="button" class="btn-icon" onclick="API.downloadIcal('${escapedId}')" title="Télécharger rappel calendrier .ICS (Alarme à J-10)">
+                  📅
+                </button>
+                ${r.statut !== 'EFFECTUE' ? `
+                  <button type="button" class="btn-icon" onclick="validerRevisionDone('${escapedId}', '${escapeHtml(r.client_nom)}')" title="Marquer cette révision comme effectuée" style="color: var(--success); font-weight: 800;">
+                    ✓
+                  </button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function validerRevisionDone(revId, clientNom) {
+      if (!confirm(`Confirmer que la révision pour [${clientNom}] a été effectuée avec succès ?`)) return;
+      await API.validerRevision(revId, {
+        date_effectuee: new Date().toISOString().slice(0, 10),
+        notes: "Validé depuis le tableau de bord"
+      });
+      loadRevisionsData();
+    }
+
+    function openAddWarrantyModal() {
+      document.getElementById('wDateInst').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('addWarrantyModal').classList.add('active');
+    }
+
+    function closeAddWarrantyModal() {
+      document.getElementById('addWarrantyModal').classList.remove('active');
+    }
+
+    function switchWarrantyTab(tab) {
+      const btnSingle = document.getElementById('tabBtnWarrantySingle');
+      const btnBulk = document.getElementById('tabBtnWarrantyBulk');
+      const singleContent = document.getElementById('warrantySingleContent');
+      const bulkContent = document.getElementById('warrantyBulkContent');
+
+      if (tab === 'bulk') {
+        if (btnSingle) { btnSingle.className = 'btn btn-secondary'; btnSingle.style.background = ''; btnSingle.style.color = ''; }
+        if (btnBulk) { btnBulk.className = 'btn btn-primary'; btnBulk.style.background = '#00b87c'; btnBulk.style.color = '#fff'; }
+        if (singleContent) singleContent.style.display = 'none';
+        if (bulkContent) bulkContent.style.display = 'block';
+        updateBulkItemsPreview();
+      } else {
+        if (btnSingle) { btnSingle.className = 'btn btn-primary'; btnSingle.style.background = ''; btnSingle.style.color = ''; }
+        if (btnBulk) { btnBulk.className = 'btn btn-secondary'; btnBulk.style.background = 'rgba(0,184,124,0.1)'; btnBulk.style.color = '#00b87c'; }
+        if (singleContent) singleContent.style.display = 'block';
+        if (bulkContent) bulkContent.style.display = 'none';
+      }
+    }
+
+    function fillWarrantyBulkExample() {
+      const ta = document.getElementById('warrantyBulkTextarea');
+      if (!ta) return;
+      ta.value =
+        "CHU Mustapha Pacha | Alger | FUJIFILM ELUXEO EP-8000 | SN-260810 | 2026-10-15\n" +
+        "CHU Bab El Oued | Alger | Vidéocoloscope EC-760R-V/L | SN-771920 | 2026-10-20\n" +
+        "Clinique El Azhar | Alger | Vidéogastroscope EG-760Z | SN-661040 | 2026-10-22\n" +
+        "CHU Benbadis | Constantine | Processeur EP-8000 | SN-994120 | 2026-09-10\n" +
+        "EPH Oran | Oran | Processeur Vidéo EP-8000 | SN-883210 | 2026-10-05";
+      updateBulkItemsPreview();
+    }
+
+    function parseBulkLines(raw) {
+      const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0 && !l.startsWith('#'));
+      const items = [];
+      lines.forEach(l => {
+        // Détection séparateur : pipe |, tabulatrice 	, point-virgule ;, virgule ,
+        let parts = [];
+        if (l.includes('|')) parts = l.split('|');
+        else if (l.includes('\t')) parts = l.split('\t');
+        else if (l.includes(';')) parts = l.split(';');
+        else if (l.includes(',')) parts = l.split(',');
+        else parts = [l];
+
+        parts = parts.map(p => p.trim());
+        if (parts.length >= 1 && parts[0]) {
+          const client = parts[0];
+          const wilaya = parts[1] || 'Alger';
+          const materiel = parts[2] || 'FUJIFILM ELUXEO EP-8000';
+          const sn = parts[3] || '';
+          const dateInst = parts[4] || new Date().toISOString().slice(0, 10);
+          items.push({
+            client_nom: client,
+            wilaya: wilaya,
+            materiel: materiel,
+            numero_serie: sn,
+            date_installation: dateInst
+          });
+        }
+      });
+      return items;
+    }
+
+    function updateBulkItemsPreview() {
+      const ta = document.getElementById('warrantyBulkTextarea');
+      const counter = document.getElementById('bulkItemsCount');
+      if (!ta || !counter) return;
+      const items = parseBulkLines(ta.value);
+      counter.textContent = items.length;
+    }
+
+    function handleWarrantyCsvImport(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const text = evt.target.result;
+        const ta = document.getElementById('warrantyBulkTextarea');
+        if (ta) {
+          ta.value = text;
+          updateBulkItemsPreview();
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function submitWarrantyBulk() {
+      const ta = document.getElementById('warrantyBulkTextarea');
+      if (!ta) return;
+      const items = parseBulkLines(ta.value);
+      if (items.length === 0) {
+        alert("Veuillez saisir ou coller au moins un équipement.");
+        return;
+      }
+
+      const API_BASE = (window.location && window.location.origin.startsWith('http')) ? '' : 'http://localhost:8085';
+      try {
+        const res = await fetch(API_BASE + '/api/revisions', {
+          method: 'POST',
+          headers: API.getAuthHeaders(),
+          body: JSON.stringify({ items: items })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert("🎉 SUCCÈS : " + (data.count || items.length) + " équipement(s) et révisions enregistrés dans SQLite !\n\nToutes les garanties 2 ans et révisions semestrielles sont prêtes.");
+          closeAddWarrantyModal();
+          ta.value = '';
+          if (typeof loadRevisionsData === 'function') loadRevisionsData();
+          if (typeof loadDashboardData === 'function') loadDashboardData();
+        } else {
+          alert("Erreur lors de l'enregistrement : " + (data.error || 'Erreur inconnue'));
+        }
+      } catch (err) {
+        console.error('Erreur bulk:', err);
+        alert("Erreur réseau ou serveur lors de l'enregistrement du lot.");
+      }
+    }
+
+    async function handleCreateWarrantySubmit(e) {
+      e.preventDefault();
+      const f = document.getElementById('addWarrantyForm');
+      const data = {
+        client_nom: f.client_nom.value.trim(),
+        wilaya: f.wilaya.value,
+        materiel: f.materiel.value.trim(),
+        numero_serie: f.numero_serie.value.trim(),
+        date_installation: f.date_installation.value,
+        technicien: f.technicien.value.trim(),
+        telephone: f.telephone.value.trim(),
+        email: f.email.value.trim()
+      };
+      await API.createRevisionSchedule(data);
+      closeAddWarrantyModal();
+      f.reset();
+      loadRevisionsData();
+    }
+
+    async function applyFilters() {
+      const q = document.getElementById('filterSearch')?.value?.trim() || '';
+      const type = document.getElementById('filterType')?.value || '';
+      const wilaya = document.getElementById('filterWilaya')?.value || '';
+      const status = document.getElementById('filterStatus')?.value || '';
+
+      try {
+        let rapports = await API.getRapports({ q, type, wilaya, status });
+        if (currentRegionFilter && Array.isArray(rapports)) {
+          rapports = rapports.filter(r => {
+            const reg = getRegionByWilaya(r.wilaya);
+            return reg && reg.code === currentRegionFilter;
+          });
+        }
+        renderRapportsTable(rapports);
+      } catch (err) {
+        console.error('Erreur getRapports:', err);
+        renderRapportsTable([]);
+      }
+    }
+
+    function handleFilterChange() {
+      applyFilters();
+    }
+
+    function renderRapportsTable(rapports) {
+      const tbody = document.getElementById('rapportsTableBody');
+      if (!rapports || rapports.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                <div class="empty-state-icon">📂</div>
+                <h4>Aucun rapport trouvé</h4>
+                <p>Aucun document ne correspond à vos critères de recherche ou la base est vide.</p>
+                <div style="margin-top: 14px;">
+                  <a href="visite_controle.html" class="btn btn-primary">+ Créer un rapport</a>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = rapports.map(r => {
+        const typeInfo = TYPE_LABELS[r.type] || { label: r.type, badge: 'badge-vc', url: 'visite_controle.html' };
+        const openUrl = `${typeInfo.url}?id=${encodeURIComponent(r.id)}`;
+        return `
+          <tr>
+            <td><b>${escapeHtml(r.ref_number || r.id)}</b></td>
+            <td><span class="doc-type-tag ${typeInfo.badge}">${typeInfo.label}</span></td>
+            <td><strong>${escapeHtml(r.client_nom || 'Non spécifié')}</strong></td>
+            <td><div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;"><span>${escapeHtml(r.wilaya || '-')}</span>${getRegionBadgeHtml(r.wilaya)}</div></td>
+            <td>${escapeHtml(r.date_intervention || '-')}</td>
+            <td>${escapeHtml(r.technicien || '-')}</td>
+            <td>
+              <span style="font-size: 11px; font-weight: 700; color: ${r.status === 'brouillon' ? 'var(--warning)' : 'var(--success)'};">
+                ${r.status === 'brouillon' ? '● Brouillon' : '● Validé'}
+              </span>
+            </td>
+            <td style="text-align: right;">
+              <div class="actions-cell" style="justify-content: flex-end;">
+                <a href="${openUrl}" class="btn-icon" title="Ouvrir et modifier">✏️</a>
+                <a href="${openUrl}&print=1" class="btn-icon" title="Imprimer ou Exporter en PDF">🖨️</a>
+                <button type="button" class="btn-icon" onclick="deleteRapport('${escapeHtml(r.id)}')" title="Supprimer" style="color: var(--danger);">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function deleteRapport(id) {
+      if (!confirm(`Êtes-vous sûr de vouloir supprimer définitivement le rapport [${id}] ?`)) return;
+      await API.deleteRapport(id);
+      loadDashboardData();
+      if (typeof resetTerritorySelection === 'function') resetTerritorySelection();
+      if (typeof initSignaturePad === 'function') initSignaturePad();
+      if (typeof renderCalendar === 'function') renderCalendar();
+    }
+
+    async function openWifiModal() {
+      const modal = document.getElementById('wifiModal');
+      const box = document.getElementById('networkUrlDisplay');
+      const qrContainer = document.getElementById('wifiModalQrContainer');
+      if (modal) modal.classList.add('active');
+      const host = window.location.hostname || 'localhost';
+      const isOnlineUrl = window.location.origin && (window.location.origin.includes('onrender.com') || window.location.origin.startsWith('https://'));
+      let wifiUrl = isOnlineUrl ? window.location.origin : `http://${host}:8085`;
+
+      if (!isOnlineUrl) {
+        const apiBase = (typeof window !== 'undefined' && window.location && window.location.origin.startsWith('http')) ? '' : 'http://localhost:8085';
+        try {
+          const res = await fetch(`${apiBase}/api/network-ip`);
+          if (res.ok) {
+            const d = await res.json();
+            if (d.url) wifiUrl = d.url;
+          }
+        } catch (e) {}
+      }
+
+      if (box) box.textContent = wifiUrl;
+      if (qrContainer && typeof QRCode !== 'undefined') {
+        qrContainer.innerHTML = '';
+        new QRCode(qrContainer, {
+          text: wifiUrl,
+          width: 150,
+          height: 150,
+          colorDark: "#063740",
+          colorLight: "#ffffff"
+        });
+      }
+    }
+
+    function closeWifiModal() {
+      document.getElementById('wifiModal').classList.remove('active');
+    }
+
+    async function handleRestoreFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const json = JSON.parse(text);
+        if (API.isOnline) {
+          const res = await fetch(`${API_BASE}/api/restore`, {
+            method: 'POST',
+            headers: API.getAuthHeaders(),
+            body: JSON.stringify(json)
+          });
+          const resData = await res.json();
+          API.toast(resData.message || 'Sauvegarde restaurée avec succès !', 'success');
+        } else {
+          const rapports = json.rapports || json;
+          if (Array.isArray(rapports)) {
+            localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(rapports));
+            API.toast('Restauration locale terminée !', 'success');
+          }
+        }
+        loadDashboardData();
+      if (typeof resetTerritorySelection === 'function') resetTerritorySelection();
+      } catch (err) {
+        API.toast('Fichier JSON invalide pour la restauration.', 'error');
+      }
+      e.target.value = '';
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+      })[m]);
+    }
+
+    // --- LOGIQUE FICHE CLIENT 360° & PARC MATÉRIEL ---
+    let allClients360 = [];
+    let selectedClientIndex = 0;
+
+    async function loadClients360Data() {
+      const panel = document.getElementById('client360ListPanel');
+      if (!panel) return;
+      const res = await API.getClients360();
+      allClients360 = (res && res.clients) ? res.clients : [];
+      renderClients360List(allClients360);
+      if (allClients360.length > 0) {
+        selectClient360(0);
+      } else {
+        document.getElementById('client360DetailsPanel').innerHTML = `
+          <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+            Aucun client enregistré pour l'instant. Les clients s'enregistrent automatiquement lors de chaque installation ou visite.
+          </div>
+        `;
+      }
+    }
+
+    function renderClients360List(clients) {
+      const panel = document.getElementById('client360ListPanel');
+      if (!clients || clients.length === 0) {
+        panel.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12px;">Aucun établissement trouvé.</div>';
+        return;
+      }
+      panel.innerHTML = clients.map((c, idx) => {
+        const alertCount = (c.stats?.revisions_retard || 0) + (c.stats?.revisions_rappel_10j || 0);
+        const alertBadge = alertCount > 0 ? `<span style="background:#fee2e2;color:#991b1b;padding:2px 6px;border-radius:10px;font-size:10px;font-weight:800;">🔔 ${alertCount} alerte(s)</span>` : '';
+        const activeClass = idx === selectedClientIndex ? 'active' : '';
+        return `
+          <div class="client-item-card ${activeClass}" onclick="selectClient360(${idx})">
+            <div class="client-item-title">${escapeHtml(c.raison_sociale)}</div>
+            <div class="client-item-sub">
+              <span>📍 ${escapeHtml(c.wilaya || 'Algérie')}</span>
+              <span>🔬 ${c.stats?.total_equipements || 0} mat.</span>
+            </div>
+            ${alertBadge ? `<div style="margin-top:6px;">${alertBadge}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterClients360List() {
+      const q = (document.getElementById('searchClient360')?.value || '').toLowerCase().trim();
+      const filtered = allClients360.filter(c => 
+        (c.raison_sociale || '').toLowerCase().includes(q) || 
+        (c.wilaya || '').toLowerCase().includes(q)
+      );
+      renderClients360List(filtered);
+      if (filtered.length > 0) {
+        selectClient360(0, filtered);
+      }
+    }
+
+    function selectClient360(idx, list = null) {
+      const currentList = list || allClients360;
+      if (!currentList || !currentList[idx]) return;
+      selectedClientIndex = idx;
+      const c = currentList[idx];
+
+      document.querySelectorAll('.client-item-card').forEach((el, i) => {
+        el.classList.toggle('active', i === idx);
+      });
+
+      const detailsPanel = document.getElementById('client360DetailsPanel');
+      if (!detailsPanel) return;
+
+      const phone = c.telephone || '';
+      const waBtn = phone ? `
+        <button type="button" class="btn-whatsapp" onclick="openWhatsAppForClient('${escapeHtml(c.raison_sociale)}', '${escapeHtml(phone)}')">
+          💬 WhatsApp
+        </button>
+      ` : '';
+
+      const callBtn = phone ? `
+        <a href="tel:${escapeHtml(phone)}" class="btn-phone">📞 ${escapeHtml(phone)}</a>
+      ` : '';
+
+      let equipTableHtml = '<div style="font-size:12px;color:var(--text-muted);padding:10px 0;">Aucun équipement actuellement répertorié pour cet établissement.</div>';
+      if (c.equipements && c.equipements.length > 0) {
+        equipTableHtml = `
+          <table class="data-table" style="margin-top:10px;font-size:12px;">
+            <thead>
+              <tr>
+                <th>Matériel & Modèle</th>
+                <th>Numéro de Série (SN)</th>
+                <th>Date d'Installation</th>
+                <th>Garantie</th>
+                <th style="text-align:right;">Étiquette & QR</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${c.equipements.map(eq => `
+                <tr>
+                  <td><b>${escapeHtml(eq.materiel)}</b></td>
+                  <td><span style="font-family:monospace;font-weight:700;color:var(--teal-primary);">${escapeHtml(eq.numero_serie || 'N/A')}</span></td>
+                  <td>${escapeHtml(eq.date_installation || '-')}</td>
+                  <td><span class="badge-effectue">${escapeHtml(eq.garantie || '2 Ans')}</span></td>
+                  <td style="text-align:right;">
+                    <button type="button" class="btn-qr" onclick="openQrLabelModal('${escapeHtml(eq.materiel)}', '${escapeHtml(eq.numero_serie)}', '${escapeHtml(c.raison_sociale)}', '${escapeHtml(c.wilaya)}', '${escapeHtml(eq.date_installation)}', '', 'Garantie 2 Ans')" title="Imprimer Étiquette avec QR Code">
+                      📱 QR Étiquette
+                    </button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      let revTimelineHtml = '<div style="font-size:12px;color:var(--text-muted);padding:10px 0;">Aucune révision planifiée pour cet établissement.</div>';
+      if (c.revisions && c.revisions.length > 0) {
+        revTimelineHtml = `
+          <div class="rev-timeline" style="margin-top:10px;">
+            ${c.revisions.map(rev => {
+              let stepClass = 'planifie';
+              let badgeText = `Dans ${rev.jours_restants}j`;
+              if (rev.statut === 'EFFECTUE') {
+                stepClass = 'effectue';
+                badgeText = `✓ Effectuée le ${rev.date_effectuee || ''}`;
+              } else if (rev.statut === 'EN_RETARD' || rev.jours_restants < 0) {
+                stepClass = 'retard';
+                badgeText = `🚨 Retard (${Math.abs(rev.jours_restants)}j)`;
+              } else if (rev.statut === 'RAPPEL_10J' || (rev.jours_restants <= 10)) {
+                stepClass = 'rappel10j';
+                badgeText = `⚠️ J-10 (${rev.jours_restants}j)`;
+              }
+              return `
+                <div class="rev-step ${stepClass}">
+                  <div class="rev-step-num">Semestre ${rev.numero_revision}</div>
+                  <div class="rev-step-title">${escapeHtml(rev.titre_revision)}</div>
+                  <div class="rev-step-date">📅 Échéance : <b>${escapeHtml(rev.date_echeance)}</b></div>
+                  <div style="margin-top:4px;font-size:10px;font-weight:800;">${badgeText}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      const params = new URLSearchParams({
+        hospital: c.raison_sociale,
+        wilaya: c.wilaya || '',
+        phone: phone
+      });
+      const newVisitUrl = `visite_controle.html?${params.toString()}`;
+
+      detailsPanel.innerHTML = `
+        <div class="client-profile-header">
+          <div class="client-profile-info">
+            <h3>${escapeHtml(c.raison_sociale)}</h3>
+            <div class="client-meta-chips">
+              <span class="meta-chip">📍 Wilaya : <b>${escapeHtml(c.wilaya || 'Non spécifiée')}</b></span>
+              ${c.service ? `<span class="meta-chip">🏥 Service : <b>${escapeHtml(c.service)}</b></span>` : ''}
+              ${c.contact_nom ? `<span class="meta-chip">👤 Contact : <b>${escapeHtml(c.contact_nom)}</b></span>` : ''}
+              ${c.email ? `<span class="meta-chip">📧 ${escapeHtml(c.email)}</span>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <a href="${newVisitUrl}" class="btn btn-primary" style="font-size:12px;">⚡ Nouvelle Visite</a>
+            ${waBtn}
+            ${callBtn}
+          </div>
+        </div>
+
+        <div class="client-stats-grid">
+          <div class="client-stat-box">
+            <div class="num">${c.stats?.total_equipements || 0}</div>
+            <div class="lbl">Équipements Installés</div>
+          </div>
+          <div class="client-stat-box">
+            <div class="num" style="color:#059669;">${c.stats?.garanties_actives || 0}</div>
+            <div class="lbl">Garanties 2 Ans</div>
+          </div>
+          <div class="client-stat-box">
+            <div class="num" style="color:#d97706;">${c.stats?.revisions_rappel_10j || 0}</div>
+            <div class="lbl">Alertes J-10</div>
+          </div>
+          <div class="client-stat-box">
+            <div class="num" style="color:#dc2626;">${c.stats?.revisions_retard || 0}</div>
+            <div class="lbl">En Retard</div>
+          </div>
+          <div class="client-stat-box">
+            <div class="num" style="color:#2563eb;">${c.stats?.revisions_effectuees || 0}</div>
+            <div class="lbl">Effectuées</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:24px;">
+          <h4 style="font-size:14px;font-weight:800;color:var(--navy-dark);margin-bottom:8px;display:flex;align-items:center;gap:8px;">
+            <span>🔬</span> Parc Matériel Installé (FUJIFILM)
+          </h4>
+          ${equipTableHtml}
+        </div>
+
+        <div style="margin-bottom:24px;">
+          <h4 style="font-size:14px;font-weight:800;color:var(--navy-dark);margin-bottom:8px;display:flex;align-items:center;gap:8px;">
+            <span>🛡️</span> Échéancier des 4 Révisions Semestrielles (Garantie 2 Ans)
+          </h4>
+          ${revTimelineHtml}
+        </div>
+      `;
+    }
+
+    // --- LOGIQUE WHATSAPP 1-CLIC ---
+    let currentActiveRevisionForWa = null;
+
+    function openWhatsAppModalForRevision(revDataOrId) {
+      let rev = typeof revDataOrId === 'string' ? (window.__revisionsMap?.[revDataOrId] || null) : revDataOrId;
+      if (!rev && typeof revDataOrId === 'string') {
+        try { rev = JSON.parse(revDataOrId); } catch(e) {}
+      }
+      if (!rev) return;
+      currentActiveRevisionForWa = rev;
+      const modal = document.getElementById('whatsappModal');
+      const phoneInput = document.getElementById('waPhoneInput');
+      const msgArea = document.getElementById('waMessageText');
+      const directCall = document.getElementById('waDirectCallBtn');
+
+      phoneInput.value = rev.telephone || '';
+      if (rev.telephone) {
+        directCall.href = `tel:${rev.telephone}`;
+        directCall.style.display = 'inline-flex';
+      } else {
+        directCall.style.display = 'none';
+      }
+
+      msgArea.value = API.getRevisionWhatsAppMessage(rev);
+      modal.classList.add('active');
+    }
+
+    function openWhatsAppForClient(clientNom, phone) {
+      const modal = document.getElementById('whatsappModal');
+      const phoneInput = document.getElementById('waPhoneInput');
+      const msgArea = document.getElementById('waMessageText');
+      const directCall = document.getElementById('waDirectCallBtn');
+
+      phoneInput.value = phone || '';
+      if (phone) {
+        directCall.href = `tel:${phone}`;
+        directCall.style.display = 'inline-flex';
+      } else {
+        directCall.style.display = 'none';
+      }
+
+      msgArea.value = `🏥 *ELECTRON MEDICAL ALGÉRIE*
+Distributeur Officiel FUJIFILM Medical Systems
+Service Après-Vente & Maintenance Biomédicale
+---------------------------------------
+Bonjour,
+
+Nous prenons contact avec vous concernant le suivi de maintenance et le parc d'endoscopie FUJIFILM installé au sein de votre établissement *${clientNom}*.
+
+Notre équipe technique reste à votre entière disposition pour toute intervention ou révision périodique.
+
+📞 *Contact SAV :* 0550 12 34 56
+📧 *Email :* sav@electronmedical-dz.com`;
+
+      modal.classList.add('active');
+    }
+
+    async function openQuickWhatsAppFirstAlert() {
+      const alertes = await API.getAlertes10Jours();
+      if (typeof updateLiveNotifications === 'function') updateLiveNotifications(alertes, window.__allRapports);
+      if (alertes && alertes.length > 0) {
+        openWhatsAppModalForRevision(alertes[0]);
+      } else {
+        API.toast('Aucune alerte urgente en cours.', 'info');
+      }
+    }
+
+    function closeWhatsAppModal() {
+      document.getElementById('whatsappModal').classList.remove('active');
+    }
+
+    function triggerSendWhatsApp() {
+      const phone = document.getElementById('waPhoneInput').value.trim();
+      const text = document.getElementById('waMessageText').value;
+      if (!text) {
+        API.toast('Veuillez saisir un texte de message.', 'error');
+        return;
+      }
+      API.openWhatsApp(phone, text);
+    }
+
+    // --- LOGIQUE ÉTIQUETTE ÉQUIPEMENT & QR CODE ---
+    let currentQrCodeInstance = null;
+
+    function openQrLabelModal(materiel, sn, client, wilaya, dateInst, dateEch, titreRev) {
+      if (typeof openQuickStickerModal === 'function') {
+        openQuickStickerModal({
+          materiel: materiel || 'FUJIFILM ELUXEO EP-8000',
+          numero_serie: sn || 'SN-FUJIFILM',
+          client_nom: client || 'Établissement Hospitalier',
+          wilaya: wilaya || 'Algérie',
+          date_installation: dateInst || '-',
+          date_echeance: dateEch ? `${dateEch} (${titreRev || 'Révision'})` : 'Garantie 2 Ans Active'
+        });
+        return;
+      }
+      const modal = document.getElementById('qrModal');
+      document.getElementById('labelMateriel').textContent = materiel || 'FUJIFILM ELUXEO';
+      document.getElementById('labelSN').textContent = sn || 'SN-FUJIFILM';
+      document.getElementById('labelClient').textContent = `${client || 'Hôpital'} (${wilaya || ''})`;
+      document.getElementById('labelProchaineRev').textContent = dateEch ? `${dateEch} (${titreRev || 'Révision'})` : 'Garantie 2 Ans';
+
+      const container = document.getElementById('labelQrContainer');
+      container.innerHTML = '';
+
+      const host = window.location.host || 'localhost:8085';
+      const qrTargetUrl = `http://${host}/?sn=${encodeURIComponent(sn || '')}&client=${encodeURIComponent(client || '')}`;
+
+      if (typeof QRCode !== 'undefined') {
+        currentQrCodeInstance = new QRCode(container, {
+          text: qrTargetUrl,
+          width: 100,
+          height: 100,
+          colorDark: "#063740",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        container.innerHTML = `<span style="font-size:10px;color:var(--text-muted);">QR Code indisponible</span>`;
+      }
+
+      modal.classList.add('active');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qrModal').classList.remove('active');
+    }
+
+    function printEquipmentLabel() {
+      window.print();
+    }
+
+    function downloadQrPng() {
+      const container = document.getElementById('labelQrContainer');
+      const canvas = container.querySelector('canvas');
+      if (canvas) {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        const sn = document.getElementById('labelSN').textContent || 'EQUIPEMENT';
+        a.download = `QR_CODE_FUJIFILM_${sn}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        API.toast('Image QR Code téléchargée !', 'success');
+      } else {
+        API.toast('Canvas QR Code non prêt.', 'error');
+      }
+    }
+
+    // --- LOGIQUE SAUVEGARDE SQLITE ---
+    async function openBackupModal() {
+      const modal = document.getElementById('backupModal');
+      modal.classList.add('active');
+      const container = document.getElementById('backupListContainer');
+      container.innerHTML = 'Chargement de la liste des sauvegardes...';
+      const res = await API.getBackupList();
+      if (res && res.backups && res.backups.length > 0) {
+        container.innerHTML = `
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead>
+              <tr style="text-align:left;border-bottom:1px solid #cbd5e1;color:#64748b;">
+                <th style="padding:4px 6px;">Fichier</th>
+                <th style="padding:4px 6px;">Date & Heure</th>
+                <th style="padding:4px 6px;">Taille</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${res.backups.map(b => `
+                <tr style="border-bottom:1px solid #e2e8f0;">
+                  <td style="padding:6px;font-family:monospace;font-weight:700;">💾 ${escapeHtml(b.filename)}</td>
+                  <td style="padding:6px;">${escapeHtml(b.mtime)}</td>
+                  <td style="padding:6px;font-weight:800;color:var(--teal-primary);">${b.size_kb} Ko</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else {
+        container.innerHTML = '<div style="text-align:center;padding:12px;color:var(--text-muted);">Aucune sauvegarde locale trouvée pour l\'instant.</div>';
+      }
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backupModal').classList.remove('active');
+    }
+
+    async function handleTriggerSnapshot() {
+      const res = await API.createBackupSnapshot();
+      if (res && res.success) {
+        API.toast(res.message, 'success');
+        openBackupModal();
+      } else {
+        API.toast(res.error || 'Erreur lors de la sauvegarde.', 'error');
+      }
+    }
+
+    // --- LOGIQUE PV DE RÉVISION SEMESTRIELLE (A4) ---
+    function openPvModal(revDataOrId) {
+      let rev = typeof revDataOrId === 'string' ? (window.__revisionsMap?.[revDataOrId] || null) : revDataOrId;
+      if (!rev && typeof revDataOrId === 'string') {
+        try { rev = JSON.parse(revDataOrId); } catch(e) {}
+      }
+      if (!rev) return;
+      document.getElementById('pvDocRef').textContent = `RÉFÉRENCE : PV-${escapeHtml(rev.id || 'REV-001')}`;
+      document.getElementById('pvDocTitle').textContent = `PROCÈS-VERBAL DE ${escapeHtml((rev.titre_revision || 'Révision Semestrielle').toUpperCase())}`;
+      document.getElementById('pvClientNom').textContent = rev.client_nom || 'Établissement Hospitalier';
+      document.getElementById('pvWilaya').textContent = rev.wilaya || 'Algérie';
+      document.getElementById('pvTelephone').textContent = rev.telephone || '-';
+      document.getElementById('pvMateriel').textContent = rev.materiel || 'Endoscope Fujifilm';
+      document.getElementById('pvSN').textContent = rev.numero_serie || 'SN-FUJIFILM';
+      document.getElementById('pvDateInst').textContent = rev.date_installation || '-';
+      document.getElementById('pvDateEcheance').textContent = rev.date_echeance || '-';
+      document.getElementById('pvTechnicienNom').textContent = rev.technicien || 'Technicien Electron Medical';
+
+      document.getElementById('pvModal').classList.add('active');
+    }
+
+    function closePvModal() {
+      document.getElementById('pvModal').classList.remove('active');
+    }
+
+    function printOfficialPv() {
+      document.body.classList.add('printing-pv');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-pv');
+      }, 1000);
+    }
+
+    function handleUserLogout() {
+      if (!confirm('Voulez-vous vraiment vous déconnecter de la plateforme ?')) {
+        return;
+      }
+      try {
+        sessionStorage.clear();
+        localStorage.removeItem('technico_session_active');
+        localStorage.removeItem('technico_auth_token');
+        localStorage.removeItem('technico_auth_user');
+        localStorage.removeItem('technico_auth_token_v1');
+        localStorage.removeItem('technico_auth_user_v1');
+      } catch (e) {}
+      if (typeof Auth !== 'undefined' && Auth.clearAuth) {
+        Auth.clearAuth();
+      }
+      window.location.href = 'login.html';
+    }
+
+    function updateUserHeaderPill(user) {
+      if (!user) {
+        try {
+          user = JSON.parse(localStorage.getItem('technico_auth_user') || sessionStorage.getItem('technico_auth_user') || '{}');
+        } catch(e) {}
+      }
+      if (!user || !user.username) {
+        user = { username: 'admin', nom_complet: 'Administrateur Principal', role: 'admin', region: 'National' };
+      }
+
+      const bar = document.getElementById('userHeaderBar');
+      if (bar) bar.style.display = 'inline-flex';
+
+      const avatar = document.getElementById('hdrUserAvatar');
+      const nameEl = document.getElementById('hdrUserName');
+      const roleEl = document.getElementById('hdrUserRole');
+      const regBadge = document.getElementById('hdrUserRegionBadge');
+
+      if (avatar) {
+        const initials = (user.nom_complet || user.username || 'A').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+        avatar.textContent = initials;
+      }
+      if (nameEl) nameEl.textContent = user.nom_complet || user.username;
+      if (roleEl && typeof Auth !== 'undefined' && Auth.getRoleLabel) {
+        roleEl.textContent = Auth.getRoleLabel(user.role);
+      }
+      if (regBadge && typeof getRegionPillHtml === 'function') {
+        regBadge.innerHTML = getRegionPillHtml(user.region || 'National');
+      }
+
+      // Masquer les boutons et badges d'administration pour les autres utilisateurs (non-admin)
+      const isAdmin = user && (user.role === 'admin' || user.role === 'admin_principal' || (user.permissions && user.permissions.includes('all')));
+      document.querySelectorAll('.admin-only-item').forEach(el => {
+        el.style.display = isAdmin ? '' : 'none';
+      });
+    }
+
+    function openNewUserModal() {
+      const modal = document.getElementById('newUserModal');
+      if (!modal) return;
+      modal.classList.add('active');
+      const alertBox = document.getElementById('newUserAlert');
+      if (alertBox) alertBox.style.display = 'none';
+      const form = document.getElementById('newUserForm');
+      if (form) form.reset();
+      setTimeout(() => {
+        const inp = document.getElementById('nuNomComplet');
+        if (inp) inp.focus();
+      }, 100);
+    }
+
+    function closeNewUserModal() {
+      const modal = document.getElementById('newUserModal');
+      if (!modal) return;
+      modal.classList.remove('active');
+    }
+
+    function submitNewUser(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('newUserAlert');
+      if (alertBox) alertBox.style.display = 'none';
+
+      const nom = document.getElementById('nuNomComplet').value.trim();
+      const username = document.getElementById('nuUsername').value.trim().toLowerCase();
+      const region = document.getElementById('nuRegion').value;
+      const role = document.getElementById('nuRole').value;
+      const pwd = document.getElementById('nuPassword').value;
+      const pin = document.getElementById('nuPin').value.trim();
+
+      const payload = {
+        nom_complet: nom,
+        username: username,
+        region: region,
+        role: role,
+        password: pwd,
+        pin_code: pin,
+        statut: 'actif'
+      };
+
+      // 1. Sauvegarde locale immédiate (Offline-First)
+      if (typeof Auth !== 'undefined' && Auth.upsertStoredUser) {
+        Auth.upsertStoredUser(payload);
+      }
+
+      // 2. Synchronisation serveur SQLite
+      const API_BASE = (window.location && window.location.origin.startsWith('http')) ? '' : 'http://localhost:8085';
+      const reqHeaders = (typeof API !== 'undefined' && API.getAuthHeaders) ? API.getAuthHeaders() : { 'Content-Type': 'application/json' };
+      fetch(API_BASE + '/api/users', {
+        method: 'POST',
+        headers: reqHeaders,
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          closeNewUserModal();
+          alert('✅ NOUVEL UTILISATEUR CRÉÉ AVEC SUCCÈS !\n\n' +
+                '• Nom : ' + nom + '\n' +
+                '• Identifiant : ' + username + '\n' +
+                '• Région : ' + region + '\n' +
+                '• Rôle : ' + role + '\n' +
+                '• PIN : ' + pin);
+        } else {
+          if (alertBox) {
+            alertBox.textContent = data.error || 'Erreur lors de la création.';
+            alertBox.style.display = 'block';
+          } else {
+            alert(data.error || 'Erreur lors de la création.');
+          }
+        }
+      })
+      .catch(err => {
+        closeNewUserModal();
+        alert('✅ NOUVEL UTILISATEUR CRÉÉ LOCALEMENT !\n\n' +
+              '• Nom : ' + nom + '\n' +
+              '• Région : ' + region + '\n' +
+              '• Identifiant : ' + username);
+      });
+    }
+
+    // =========================================================================
+    // NOUVEAUTÉ 1 : CENTRE DE NOTIFICATIONS EN DIRECT (FEATURE 2)
+    // =========================================================================
+    let __liveNotifications = [];
+
+    function toggleNotifPanel(e) {
+      if (e) e.stopPropagation();
+      const panel = document.getElementById('notifPanel');
+      if (!panel) return;
+      const isVisible = panel.style.display === 'block';
+      panel.style.display = isVisible ? 'none' : 'block';
+    }
+
+    function closeNotifPanel() {
+      const panel = document.getElementById('notifPanel');
+      if (panel) panel.style.display = 'none';
+    }
+
+    document.addEventListener('click', (e) => {
+      const panel = document.getElementById('notifPanel');
+      const btn = document.getElementById('notifBellBtn');
+      if (panel && panel.style.display === 'block') {
+        if (!panel.contains(e.target) && (!btn || !btn.contains(e.target))) {
+          panel.style.display = 'none';
+        }
+      }
+    });
+
+    function updateLiveNotifications(alertesRevisions, allRapports) {
+      __liveNotifications = [];
+
+      if (Array.isArray(alertesRevisions)) {
+        alertesRevisions.forEach(rev => {
+          const isLate = Boolean(rev.est_en_retard || (rev.jours_restants !== undefined && rev.jours_restants < 0));
+          const days = rev.jours_restants !== undefined ? rev.jours_restants : 0;
+          __liveNotifications.push({
+            type: isLate ? 'late' : 'urgent',
+            category: 'Garantie 2 Ans & Révision',
+            badge: isLate ? '🚨 RETARD' : ('⏰ J-' + Math.max(0, days)),
+            badgeColor: isLate ? '#ef4444' : '#f59e0b',
+            title: (rev.titre_revision || 'Révision Semestrielle') + ' : ' + (rev.client_nom || 'Établissement'),
+            subtitle: (rev.materiel || 'Endoscope Fujifilm') + (rev.numero_serie ? (' (SN: ' + rev.numero_serie + ')') : ''),
+            wilaya: rev.wilaya || 'Algérie',
+            date: rev.date_echeance || '',
+            actionType: 'revision',
+            revId: rev.id,
+            telephone: rev.telephone || ''
+          });
+        });
+      }
+
+      if (Array.isArray(allRapports)) {
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const recents = allRapports.filter(r => (r.date_creation || r.date_intervention || '').startsWith(todayIso)).slice(0, 3);
+        recents.forEach(r => {
+          __liveNotifications.push({
+            type: 'info',
+            category: 'Nouveau Document Enregistré',
+            badge: '✅ AUJOURD\'HUI',
+            badgeColor: '#00b87c',
+            title: (TYPE_LABELS[r.type_document]?.label || r.type_document || 'Intervention') + ' : ' + (r.etablissement || r.client_nom || '-'),
+            subtitle: 'Technicien : ' + (r.technicien || 'Équipe SAV') + ' | Wilaya : ' + (r.wilaya || '-'),
+            wilaya: r.wilaya || '',
+            date: r.date_creation || r.date_intervention || '',
+            actionType: 'rapport',
+            rapportId: r.id,
+            docType: r.type_document
+          });
+        });
+      }
+
+      const totalCount = __liveNotifications.length;
+      const badgePill = document.getElementById('notifBadgeCount');
+      const totalBadge = document.getElementById('notifTotalBadge');
+      if (badgePill) {
+        badgePill.textContent = totalCount;
+        badgePill.style.display = totalCount > 0 ? 'inline-block' : 'none';
+        if (totalCount > 0) {
+          badgePill.classList.add('pulse');
+        } else {
+          badgePill.classList.remove('pulse');
+        }
+      }
+      if (totalBadge) totalBadge.textContent = totalCount;
+
+      renderNotificationsList();
+    }
+
+    function renderNotificationsList() {
+      const listEl = document.getElementById('notifListContainer');
+      if (!listEl) return;
+
+      if (__liveNotifications.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; padding:24px 12px; color:#94a3b8;">' +
+                           '<div style="font-size:32px; margin-bottom:8px;">👍</div>' +
+                           '<div style="font-weight:700; font-size:13px; color:#cbd5e1;">Aucune alerte urgente</div>' +
+                           '<div style="font-size:11px; margin-top:4px;">Toutes les révisions et visites sont à jour !</div>' +
+                           '</div>';
+        return;
+      }
+
+      listEl.innerHTML = __liveNotifications.map(notif => {
+        let actionBtn = '';
+        if (notif.actionType === 'revision') {
+          actionBtn = '<button type="button" onclick="closeNotifPanel(); scrollToRevisions();" style="background:#0f766e; color:#fff; border:none; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">Voir Révision</button>';
+          if (notif.telephone) {
+            actionBtn += ' <button type="button" onclick="partagerWhatsAppRevision(\'' + escapeHtml(notif.revId) + '\')" style="background:#25D366; color:#fff; border:none; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; margin-left:4px;">WhatsApp</button>';
+          }
+        } else {
+          actionBtn = '<button type="button" onclick="closeNotifPanel(); applyFilters();" style="background:#1e4457; color:#38bdf8; border:none; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">Consulter</button>';
+        }
+
+        return '<div style="padding:10px 12px; margin-bottom:8px; background:rgba(0,0,0,0.15); border-left:3px solid ' + notif.badgeColor + '; border-radius:8px; display:flex; flex-direction:column; gap:4px;">' +
+                 '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                   '<span style="font-size:10px; font-weight:800; text-transform:uppercase; color:#94a3b8;">' + notif.category + '</span>' +
+                   '<span style="font-size:10px; font-weight:800; background:' + notif.badgeColor + '; color:#fff; padding:1px 6px; border-radius:6px;">' + notif.badge + '</span>' +
+                 '</div>' +
+                 '<div style="font-weight:700; font-size:12px; color:#f8fafc; line-height:1.3;">' + escapeHtml(notif.title) + '</div>' +
+                 '<div style="font-size:11px; color:#94a3b8;">' + escapeHtml(notif.subtitle) + '</div>' +
+                 '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">' +
+                   '<span style="font-size:10px; color:#64748b;">📍 ' + escapeHtml(notif.wilaya) + (notif.date ? (' • ' + notif.date) : '') + '</span>' +
+                   '<div>' + actionBtn + '</div>' +
+                 '</div>' +
+               '</div>';
+      }).join('');
+    }
+
+    function partagerWhatsAppRevision(revId) {
+      const rev = (window.__revisionsMap && window.__revisionsMap[revId]) ? window.__revisionsMap[revId] : null;
+      if (!rev) return;
+      const tel = (rev.telephone || '').replace(/[^0-9]/g, '');
+      const msg = encodeURIComponent(
+        'Bonjour,\n' +
+        'Rappel SAV Electron Medical Algérie (Distributeur Officiel Fujifilm) :\n' +
+        'Établissement : ' + (rev.client_nom || 'Client') + '\n' +
+        'Matériel : ' + (rev.materiel || 'Endoscope Fujifilm') + (rev.numero_serie ? (' (SN: ' + rev.numero_serie + ')') : '') + '\n' +
+        'Objet : ' + (rev.titre_revision || 'Révision Semestrielle de Garantie') + '\n' +
+        'Échéance prévue : ' + (rev.date_echeance || '-') + '\n' +
+        'Merci de nous contacter pour planifier l\'intervention.'
+      );
+      const url = tel ? ('https://wa.me/' + tel + '?text=' + msg) : ('https://wa.me/?text=' + msg);
+      window.open(url, '_blank');
+    }
+
+    // =========================================================================
+    // NOUVEAUTÉ 2 : RECHERCHE UNIVERSELLE RAPIDE (OMNISEARCH CTRL + K)
+    // =========================================================================
+    let currentOmniCategory = 'all';
+
+    function openOmnisearchModal() {
+      const modal = document.getElementById('omnisearchModal');
+      const input = document.getElementById('omnisearchInput');
+      if (modal) modal.classList.add('active');
+      if (input) {
+        input.value = '';
+        setTimeout(() => input.focus(), 100);
+      }
+      handleOmnisearchInput('');
+    }
+
+    function closeOmnisearchModal() {
+      const modal = document.getElementById('omnisearchModal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function setOmniCategory(cat, btn) {
+      currentOmniCategory = cat;
+      document.querySelectorAll('.btn-omni-filter').forEach(b => {
+        b.style.background = '#091720';
+        b.style.color = '#94a3b8';
+        b.style.border = '1px solid #1b3542';
+      });
+      if (btn) {
+        btn.style.background = '#0f766e';
+        btn.style.color = '#fff';
+        btn.style.border = 'none';
+      }
+      const val = document.getElementById('omnisearchInput')?.value || '';
+      handleOmnisearchInput(val);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openOmnisearchModal();
+      }
+    });
+
+    function handleOmnisearchInput(query) {
+      const q = (query || '').trim().toLowerCase();
+      const resultsContainer = document.getElementById('omnisearchResults');
+      if (!resultsContainer) return;
+
+      const items = [];
+
+      const allReps = window.__allRapports || [];
+      allReps.forEach(r => {
+        if (currentOmniCategory === 'equipment') return;
+        const snMatch = (r.numero_serie || '').toLowerCase().includes(q);
+        const etabMatch = (r.etablissement || r.client_nom || '').toLowerCase().includes(q);
+        const wilayaMatch = (r.wilaya || '').toLowerCase().includes(q);
+        const techMatch = (r.technicien || '').toLowerCase().includes(q);
+        const typeMatch = (r.type_document || '').toLowerCase().includes(q);
+        const idMatch = (r.id || '').toLowerCase().includes(q);
+
+        if (q === '' || snMatch || etabMatch || wilayaMatch || techMatch || typeMatch || idMatch) {
+          items.push({
+            kind: 'rapport',
+            icon: '📄',
+            title: (r.etablissement || 'Établissement') + ' • ' + (r.id || ''),
+            desc: (TYPE_LABELS[r.type_document]?.label || r.type_document) + ' | Wilaya: ' + (r.wilaya || '-') + ' | Tech: ' + (r.technicien || '-'),
+            extra: r.numero_serie ? ('SN: ' + r.numero_serie) : (r.date_intervention || r.date_creation || ''),
+            action: () => {
+              closeOmnisearchModal();
+              openQuickView(r);
+            }
+          });
+        }
+      });
+
+      const revsMap = window.__revisionsMap || {};
+      Object.values(revsMap).forEach(rev => {
+        if (currentOmniCategory === 'rapport') return;
+        const snMatch = (rev.numero_serie || '').toLowerCase().includes(q);
+        const matMatch = (rev.materiel || '').toLowerCase().includes(q);
+        const clientMatch = (rev.client_nom || '').toLowerCase().includes(q);
+        const wilayaMatch = (rev.wilaya || '').toLowerCase().includes(q);
+
+        if (q === '' || snMatch || matMatch || clientMatch || wilayaMatch) {
+          items.push({
+            kind: 'equipment',
+            icon: '🔬',
+            title: (rev.materiel || 'Endoscope Fujifilm') + ' — SN: ' + (rev.numero_serie || '-'),
+            desc: 'Hôpital: ' + (rev.client_nom || '-') + ' | Wilaya: ' + (rev.wilaya || '-') + ' | Échéance: ' + (rev.date_echeance || '-'),
+            extra: rev.titre_revision || 'Garantie 2 Ans',
+            action: () => {
+              closeOmnisearchModal();
+              scrollToRevisions();
+            }
+          });
+        }
+      });
+
+      if (typeof ALGERIA_WILAYAS_DATA !== 'undefined' && (currentOmniCategory === 'all' || currentOmniCategory === 'wilaya')) {
+        ALGERIA_WILAYAS_DATA.forEach(w => {
+          if (q !== '' && (w.nom.toLowerCase().includes(q) || w.code.includes(q) || w.region.toLowerCase().includes(q))) {
+            items.push({
+              kind: 'wilaya',
+              icon: '📍',
+              title: w.code + ' - ' + w.nom,
+              desc: 'Territoire : Région ' + w.region + ' (Algérie)',
+              extra: 'Filtrer Registre',
+              action: () => {
+                closeOmnisearchModal();
+                const sel = document.getElementById('filterWilaya');
+                if (sel) {
+                  sel.value = w.code + ' - ' + w.nom;
+                  applyFilters();
+                }
+              }
+            });
+          }
+        });
+      }
+
+      const limited = items.slice(0, 25);
+
+      if (limited.length === 0) {
+        resultsContainer.innerHTML = '<div style="text-align:center; padding:30px 10px; color:#94a3b8;">' +
+                                     '<div style="font-size:24px; margin-bottom:6px;">🔍</div>' +
+                                     '<div style="font-weight:700; font-size:13px; color:#cbd5e1;">Aucun résultat pour "' + escapeHtml(query) + '"</div>' +
+                                     '<div style="font-size:11px; margin-top:4px;">Essayez avec un numéro de série, un nom de CHU ou une wilaya.</div>' +
+                                     '</div>';
+        return;
+      }
+
+      resultsContainer.innerHTML = limited.map((it, idx) => {
+        return '<div class="omnisearch-item" data-idx="' + idx + '" style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; margin-bottom:6px; background:#091720; border:1px solid #1a3947; border-radius:10px; cursor:pointer; transition:all 0.15s ease;">' +
+                 '<div style="display:flex; align-items:center; gap:12px; min-width:0;">' +
+                   '<span style="font-size:18px; flex-shrink:0;">' + it.icon + '</span>' +
+                   '<div style="min-width:0;">' +
+                     '<div style="font-weight:700; font-size:13px; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(it.title) + '</div>' +
+                     '<div style="font-size:11px; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(it.desc) + '</div>' +
+                   '</div>' +
+                 '</div>' +
+                 '<span style="font-size:10px; font-weight:700; background:rgba(0,184,124,0.15); color:#00b87c; padding:3px 8px; border-radius:8px; flex-shrink:0; margin-left:10px;">' + escapeHtml(it.extra) + '</span>' +
+               '</div>';
+      }).join('');
+
+      resultsContainer.querySelectorAll('.omnisearch-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const idx = parseInt(el.getAttribute('data-idx'), 10);
+          if (limited[idx] && typeof limited[idx].action === 'function') {
+            limited[idx].action();
+          }
+        });
+      });
+    }
+
+    function openQuickView(r) {
+      if (!r) return;
+      const url = TYPE_LABELS[r.type_document]?.url;
+      if (url) {
+        window.location.href = url + '?id=' + encodeURIComponent(r.id);
+      } else {
+        const input = document.getElementById('filterSearch');
+        if (input) {
+          input.value = r.id || r.etablissement || '';
+          applyFilters();
+        }
+        const sec = document.getElementById('sectionCentralRegister');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // =========================================================================
+    // NOUVEAUTÉ 3 : CARTE INTERACTIVE RÉGIONALE & TERRITORIALE (FEATURE 3)
+    // =========================================================================
+    let activeTerritoryRegion = '';
+
+    function filterByTerritoryCard(regionKey) {
+      activeTerritoryRegion = regionKey;
+
+      document.querySelectorAll('.region-interactive-box').forEach(b => b.classList.remove('active'));
+
+      const targetBox = document.getElementById('cardRegion' + regionKey);
+      if (targetBox) targetBox.classList.add('active');
+
+      const titleEl = document.getElementById('territoryPanelTitle');
+      const badgeEl = document.getElementById('territoryActiveBadge');
+      const detailEl = document.getElementById('territoryDetailStats');
+      const chipsEl = document.getElementById('territoryWilayasChips');
+
+      const meta = (typeof REGIONS_CONFIG !== 'undefined' && REGIONS_CONFIG[regionKey]) ? REGIONS_CONFIG[regionKey] : { nom: 'Région ' + regionKey };
+
+      if (titleEl) titleEl.innerHTML = '📍 ' + meta.nom;
+      if (badgeEl) {
+        badgeEl.textContent = regionKey;
+        if (regionKey === 'Centre') badgeEl.style.background = '#10b981';
+        else if (regionKey === 'Est') badgeEl.style.background = '#2563eb';
+        else if (regionKey === 'Ouest') badgeEl.style.background = '#f97316';
+        else if (regionKey === 'Sud') badgeEl.style.background = '#8b5cf6';
+      }
+
+      const wilayas = typeof getWilayasByRegion === 'function' ? getWilayasByRegion(regionKey) : [];
+      if (detailEl) {
+        const docCount = (window.__regionCounts && window.__regionCounts[regionKey]) || 0;
+        detailEl.innerHTML = '<b>' + wilayas.length + ' Wilayas rattachées</b> à la ' + meta.nom + '.<br>' +
+                             '<b>' + docCount + ' document(s) & interventions</b> enregistrés sur ce territoire.';
+      }
+
+      if (chipsEl) {
+        chipsEl.innerHTML = wilayas.map(w => {
+          return '<span onclick="filterByWilayaChip(\'' + escapeHtml(w.nom) + '\')" style="font-size:11px; font-weight:700; background:#091720; border:1px solid #1a3947; color:#cbd5e1; padding:3px 8px; border-radius:12px; cursor:pointer; transition:all 0.15s ease;" onmouseover="this.style.borderColor=\'#00b87c\';this.style.color=\'#00b87c\';" onmouseout="this.style.borderColor=\'#1a3947\';this.style.color=\'#cbd5e1\';">' +
+                   escapeHtml(w.code) + ' - ' + escapeHtml(w.nom) +
+                 '</span>';
+        }).join('');
+      }
+
+      const matchingPill = document.querySelector('.region-filter-bar .btn-' + regionKey.toLowerCase());
+      if (typeof setRegionalFilter === 'function') {
+        setRegionalFilter(regionKey, matchingPill);
+      }
+    }
+
+    function resetTerritorySelection() {
+      activeTerritoryRegion = '';
+      document.querySelectorAll('.region-interactive-box').forEach(b => b.classList.remove('active'));
+
+      const titleEl = document.getElementById('territoryPanelTitle');
+      const badgeEl = document.getElementById('territoryActiveBadge');
+      const detailEl = document.getElementById('territoryDetailStats');
+      const chipsEl = document.getElementById('territoryWilayasChips');
+
+      if (titleEl) titleEl.innerHTML = '🇩🇿 Synthèse Nationale (58 Wilayas)';
+      if (badgeEl) {
+        badgeEl.textContent = 'National';
+        badgeEl.style.background = '#0f766e';
+      }
+      if (detailEl) {
+        const totalDocs = (window.__allRapports || []).length;
+        detailEl.innerHTML = 'Couverture des <b>58 Wilayas</b> réparties en 4 Territoires (Centre, Est, Ouest, Sud).<br>' +
+                             'Total national de <b>' + totalDocs + ' interventions et équipements Fujifilm</b> sous contrat.';
+      }
+      if (chipsEl) {
+        chipsEl.innerHTML = '<span style="font-size:11px; color:#94a3b8;">Cliquez sur l\'une des 4 régions à gauche pour afficher ses wilayas et filtrer les rapports.</span>';
+      }
+
+      const allPill = document.querySelector('.region-filter-bar .btn-all-regions');
+      if (typeof setRegionalFilter === 'function') {
+        setRegionalFilter('', allPill);
+      }
+    }
+
+    function filterByWilayaChip(wilayaNom) {
+      const sel = document.getElementById('filterWilaya');
+      if (sel) {
+        for (let i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].text.includes(wilayaNom)) {
+            sel.selectedIndex = i;
+            break;
+          }
+        }
+      }
+      applyFilters();
+      const sec = document.getElementById('sectionCentralRegister');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function updateTerritoryCardStats(allRapports, regionCounts) {
+      window.__regionCounts = regionCounts;
+      const setCardCount = (id, count) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = count !== undefined ? count : 0;
+      };
+      setCardCount('mapCountCentre', regionCounts.Centre);
+      setCardCount('mapCountEst', regionCounts.Est);
+      setCardCount('mapCountOuest', regionCounts.Ouest);
+      setCardCount('mapCountSud', regionCounts.Sud);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Affichage immédiat du profil utilisateur depuis le stockage local
+      updateUserHeaderPill();
+
+      // Contrôle de session - Rediriger vers login.html si non connecté
+      Auth.checkSession((err, user) => {
+        if (!user) {
+          window.location.href = 'login.html';
+          return;
+        }
+        updateUserHeaderPill(user);
+      });
+
+      loadDashboardData();
+      if (typeof resetTerritorySelection === 'function') resetTerritorySelection();
+
+      // Fermeture des modals en cliquant sur le fond ou avec la touche Echap
+      document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) {
+            overlay.classList.remove('active');
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+        }
+      });
+
+      setInterval(() => {
+        API.checkConnection();
+        loadRevisionsData();
+        loadClients360Data();
+      }, 30000);
+    });
+  </script>
+</body>
+</html>
